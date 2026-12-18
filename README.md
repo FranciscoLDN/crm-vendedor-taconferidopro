@@ -1,0 +1,40 @@
+# CRM do Vendedor — ferramenta gratuita Tá ConferidoPro
+
+Ferramenta gratuita e separada para vendedor de consórcio (antes era o mini-CRM dentro do ContemplaPro, rota `#/comissoes`). Entra na seção "Ferramentas gratuitas" do site da Tá ConferidoPro, ao lado do ImobPro do corretor e do Fluxo de Caixa PF/PJ.
+
+## Telas
+
+- **Painel** — leads ativos, retornos de hoje/atrasados, comissão prevista e recebida no mês, conversão lead → venda, metas do mês (crédito, cotas, comissão), comissões resolvido × pendente, agenda de retornos e alertas.
+- **Leads** — funil Novo → Qualificação → Simulação → Negociação → Fechado/Perdido, filtro por etapa, busca, próxima ação, data de retorno, mensagem de WhatsApp pronta por etapa (um a um), avançar etapa e "Virou venda" (abre a venda pré-preenchida).
+- **Vendas e comissões** — venda com administradora, crédito, grupo/cota, status (ativa/atrasada/contemplada/cancelada); parcelas de comissão geradas por modelo de percentuais (Carro 2×1,5%, Imóvel parcelinha 5×0,6%, Imóvel Select 3×1% ou personalizado); conferir parcela recebida (marca divergência se o valor difere do previsto), pós-venda com assembleia, último contato e registro de contato; WhatsApp de assembleia e de atraso prontos.
+- **Tarefas e alertas** — geradas sozinhas: retorno vencido/hoje, parcela de comissão vencida a conferir, assembleia nos próximos 7 dias, cliente sem contato há 30+ dias, cliente em atraso.
+- **Ajustes** — metas, textos das mensagens prontas ({nome}, {valor}, {data}), backup exportar/importar (JSON), exportar Excel (CSV que abre no Excel), senha opcional do aparelho com código de recuperação, restaurar exemplo e começar do zero.
+
+## Regras
+
+- Grátis, sem cadastro, sem login e sem nuvem: **dados só neste aparelho** (localStorage). Aviso visível no Painel e em Ajustes: antes de trocar de celular/computador, exportar o backup.
+- Senha é opcional. Ao criar/trocar, gera um **código de recuperação mostrado uma única vez**; sem senha e sem código, não há como abrir (os dados continuam no aparelho, mas travados). Senha e código são guardados só como hash SHA-256 com sal.
+- WhatsApp sempre mensagem pronta, conferida e enviada **um a um** pelo vendedor. Nada de disparo em lote.
+- Vem com dados de exemplo (5 leads, 3 vendas) para demonstração; "começar do zero" apaga tudo.
+- PWA instalável (ícone na tela inicial) e funciona offline após a primeira abertura. Celular retrato (menu embaixo) e PC (menu lateral).
+
+## Limitações honestas
+
+- Sem nuvem/sincronização: trocar de aparelho sem backup = perde os dados. É o argumento para o produto pago.
+- Backup importado substitui os dados atuais (não mescla).
+- Parcelas de comissão previstas 5 dias após cada mês da venda; editar a venda regenera as parcelas mantendo as recebidas pelo número.
+- Excel é CSV com separador `;` (abre direto no Excel em português), não .xlsx.
+- Não integra com o ContemplaPro pago: quem migrar começa a base lá (importação pode ser feita na implantação).
+
+## Publicação (GitHub Desktop → Vercel)
+
+Nome conferido em 2026-12-18: **`crm-vendedor.vercel.app` já é de outra pessoa — não divulgar esse endereço.** Sugestão livre na checagem: repositório/projeto **`crm-vendedor-taconferidopro`** (endereço esperado `crm-vendedor-taconferidopro.vercel.app`; confirmar na tela da Vercel, pois disponibilidade muda).
+
+1. Criar repositório público `crm-vendedor-taconferidopro` no GitHub (sem README/gitignore/licença).
+2. Clonar no GitHub Desktop.
+3. Copiar o **conteúdo** de `crm-vendedor.zip` para dentro da pasta do clone.
+4. Commit na `main` + Push origin.
+5. Na Vercel: Add New → Project → importar o repositório → Deploy (sem build, é site estático).
+6. Conferir o link ao vivo e só então ligar o botão na seção "Ferramentas gratuitas" do site.
+
+Commit sugerido: `CRM do Vendedor ferramenta gratuita`

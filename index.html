@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CRM do Vendedor — Tá ConferidoPro</title>
+<meta name="description" content="Ferramenta gratuita para vendedor de consórcio: leads, funil, vendas, pós-venda, comissões e metas. Dados só no seu aparelho.">
+<meta name="theme-color" content="#0a2540">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef2f7;color:#12263a;-webkit-text-size-adjust:100%}
+:root{--navy:#0a2540;--blue:#0d47a1;--green:#12b76a;--green2:#2ecc8f;--red:#d92d20;--amber:#b54708;--line:#d7e0ea;--muted:#5b6b7c}
+header{background:var(--navy);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--blue);display:grid;place-items:center;font-size:22px;color:var(--green2);font-weight:900;flex:none}
+header h1{font-size:18px;margin:0;line-height:1.15}header small{color:#bcd2ea;font-size:12px}
+main{max-width:980px;margin:0 auto;padding:14px 14px 96px}
+.aviso{background:#fff7e6;border:1px solid #f2c94c;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi b{font-size:22px;display:block}.kpi span{color:var(--muted);font-size:13px}
+.kpi.alerta b{color:var(--red)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:16px}.muted{color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+.btn{appearance:none;border:1px solid var(--line);background:#fff;color:#12263a;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.whats{background:#128c4b;border-color:#128c4b;color:#fff}
+.btn.perigo{color:var(--red)}.btn:active{transform:scale(.98)}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:38px}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:#e6eef8;color:var(--blue)}
+.tag.red{background:#fdeceb;color:var(--red)}.tag.amber{background:#fff3e0;color:var(--amber)}.tag.green{background:#e6f7ee;color:#067647}
+.barra{height:10px;background:#e6eef8;border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.barra i{display:block;height:100%;background:var(--green);border-radius:99px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;padding:10px 2px 12px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}
+nav button.on{color:var(--blue)}nav button i{display:block;font-style:normal;font-size:19px}
+@media(min-width:820px){nav{top:66px;bottom:auto;right:auto;width:190px;flex-direction:column;border-top:0;border-right:1px solid var(--line);height:calc(100% - 66px)}nav button{text-align:left;padding:14px 18px;font-size:14px}nav button i{display:inline;margin-right:8px}main{margin-left:190px;max-width:1060px;padding-bottom:30px}}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff;color:#12263a}
+label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin:10px 0 4px}
+.form2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:560px){.form2{grid-template-columns:1fr}}
+details{margin-top:8px}summary{cursor:pointer;font-weight:700;color:var(--blue);font-size:14px;padding:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.vazio{text-align:center;color:var(--muted);padding:26px 10px}
+#lock{position:fixed;inset:0;background:var(--navy);color:#fff;display:none;place-items:center;z-index:50;padding:20px}
+#lock .box{max-width:360px;width:100%;text-align:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:var(--navy);color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;z-index:60;display:none;max-width:92vw;text-align:center}
+h2{font-size:19px;margin:18px 0 10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">✓</div>
+  <div><h1>CRM do Vendedor</h1><small>Tá ConferidoPro · ferramenta gratuita</small></div>
+</header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="lock"><div class="box">
+  <div class="logo" style="margin:0 auto 12px;width:56px;height:56px;font-size:32px">✓</div>
+  <h2 style="color:#fff">CRM do Vendedor</h2>
+  <p>Digite sua senha para abrir.</p>
+  <input id="lockSenha" type="password" inputmode="numeric" placeholder="Senha" autocomplete="current-password">
+  <p><button class="btn pri" style="width:100%" onclick="desbloquear()">Abrir</button></p>
+  <p><button class="btn" style="width:100%" onclick="usarCodigo()">Esqueci — usar código de recuperação</button></p>
+  <p id="lockErro" style="color:#ffb4ab"></p>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const CHAVE="crm-vendedor-v1", CHAVE_SENHA="crm-vendedor-senha-v1";
+const ETAPAS=[["novo","Novo"],["qualificacao","Qualificação"],["simulacao","Simulação"],["negociacao","Negociação"],["fechado","Fechado"],["perdido","Perdido"]];
+const MODS={auto:"Automóvel",imovel:"Imóvel",moto:"Moto",pesado:"Pesado",servico:"Serviço"};
+const ORIGENS={indicacao:"Indicação",instagram:"Instagram",facebook:"Facebook",whatsapp:"WhatsApp",anuncio:"Anúncio",outro:"Outro"};
+const MODELOS={carro2:{nome:"Carro — 2 parcelas",p:[1.5,1.5]},imovelParcelinha:{nome:"Imóvel — parcelinha",p:[0.6,0.6,0.6,0.6,0.6]},imovelSelect:{nome:"Imóvel Select",p:[1,1,1]},personalizado:{nome:"Personalizado",p:[2]}};
+const MSG_PADRAO={
+ novo:"Olá {nome}! Vi seu interesse em consórcio de {valor}. Posso te mostrar como fica a parcela?",
+ qualificacao:"Olá {nome}, para montar a melhor proposta: você pensa em usar o crédito em quanto tempo?",
+ simulacao:"Olá {nome}, preparei a simulação do crédito de {valor}. Posso te enviar agora?",
+ negociacao:"Olá {nome}, ficou alguma dúvida da proposta? Consigo ajustar o plano para caber no seu bolso.",
+ fechado:"Olá {nome}, parabéns pela cota! Qualquer dúvida do seu consórcio, me chama aqui.",
+ retorno:"Olá {nome}, tudo bem? Passando para retomarmos a conversa sobre o consórcio de {valor}.",
+ assembleia:"Olá {nome}, lembrando que a assembleia do seu grupo é dia {data}. Boa sorte!",
+ atraso:"Olá {nome}, notei que o boleto deste mês ainda está em aberto. Precisa de ajuda para regularizar?"};
+const hoje=()=>new Date().toLocaleDateString("en-CA");
+const somaDias=(iso,n)=>{const d=new Date(iso+"T12:00");d.setDate(d.getDate()+n);return d.toLocaleDateString("en-CA")};
+const somaMeses=(iso,n)=>{const d=new Date(iso+"T12:00");d.setMonth(d.getMonth()+n);return d.toLocaleDateString("en-CA")};
+const brl=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const dataBR=iso=>iso?iso.split("-").reverse().join("/"):"—";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const id=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
+const num=t=>{if(typeof t==="number")return t;const s=String(t||"").replace(/[^\d,.-]/g,"");if(!s)return 0;return parseFloat(s.includes(",")?s.replace(/\./g,"").replace(",","."):s)||0};
+function linkWhats(tel,msg){let d=String(tel||"").replace(/\D/g,"");if(d.length<10)return null;if(!d.startsWith("55"))d="55"+d;return "https://wa.me/"+d+"?text="+encodeURIComponent(msg)}
+function montar(modelo,vars){return String(modelo||"").replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"")}
+
+function exemplo(){
+  const h=hoje();
+  const mkVenda=(cliente,tel,adm,credito,grupo,cota,diasAtras,modelo,status,recebidas,assembleia,ultimo)=>{
+    const p=MODELOS[modelo].p, data=somaDias(h,-diasAtras);
+    return {id:id(),cliente,tel,adm,credito,grupo,cota,data,status,modelo,
+      parcelas:p.map((pc,i)=>({n:i+1,prevista:somaDias(somaMeses(data,i),5),valor:+(credito*pc/100).toFixed(2),
+        recebido:i<recebidas?+(credito*pc/100).toFixed(2):null,dataRecebido:i<recebidas?somaDias(somaMeses(data,i),6):""})),
+      pos:{assembleia,ultimoContato:ultimo,contatos:[]}}};
+  return {exemplo:true,
+    metas:{credito:300000,cotas:4,comissao:6000}, mensagens:{...MSG_PADRAO},
+    leads:[
+      {id:id(),nome:"Marcos Silva",tel:"11987650001",valor:80000,mod:"auto",etapa:"novo",origem:"instagram",retorno:h,acao:"Primeiro contato",obs:"Quer trocar de carro este ano.",criado:somaDias(h,-1)},
+      {id:id(),nome:"Juliana Prado",tel:"11987650002",valor:350000,mod:"imovel",etapa:"simulacao",origem:"indicacao",retorno:somaDias(h,-2),acao:"Enviar simulação",obs:"Indicada pela Ana.",criado:somaDias(h,-6)},
+      {id:id(),nome:"Roberto Alves",tel:"11987650003",valor:60000,mod:"auto",etapa:"negociacao",origem:"whatsapp",retorno:somaDias(h,1),acao:"Fechar proposta",obs:"Achou a parcela alta, oferecer crédito menor.",criado:somaDias(h,-12)},
+      {id:id(),nome:"Fernanda Lima",tel:"11987650004",valor:25000,mod:"moto",etapa:"qualificacao",origem:"facebook",retorno:somaDias(h,2),acao:"Qualificar renda",obs:"",criado:somaDias(h,-3)},
+      {id:id(),nome:"Carlos Mendes",tel:"11987650005",valor:500000,mod:"imovel",etapa:"perdido",origem:"anuncio",retorno:"",acao:"",obs:"Fechou com outro vendedor.",criado:somaDias(h,-30)}],
+    vendas:[
+      mkVenda("Ana Beatriz Souza","11987650006","Administradora Exemplo",100000,"4521","128",40,"carro2","ativa",1,somaDias(h,6),somaDias(h,-10)),
+      mkVenda("Paulo Ferreira","11987650007","Administradora Exemplo",400000,"780","45",75,"imovelParcelinha","ativa",2,somaDias(h,-3),somaDias(h,-45)),
+      mkVenda("Luciana Costa","11987650008","Outra Administradora",70000,"2210","87",10,"carro2","atrasada",0,somaDias(h,12),somaDias(h,-4)) ]};
+}
+function vazio(){return {exemplo:false,metas:{credito:0,cotas:0,comissao:0},mensagens:{...MSG_PADRAO},leads:[],vendas:[]}}
+let dados;
+try{dados=JSON.parse(localStorage.getItem(CHAVE))||exemplo()}catch(e){dados=exemplo()}
+if(!dados.leads||!dados.vendas)dados=exemplo();
+let aba="painel", filtroEtapa="todas", busca="", editLead=null, editVenda=null, mostrandoFormLead=false, mostrandoFormVenda=false;
+function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(dados))}catch(e){toast("Sem espaço no aparelho para salvar.")}render()}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.style.display="block";clearTimeout(t._x);t._x=setTimeout(()=>t.style.display="none",3200)}
+
+/* ---------- cálculos ---------- */
+const comissaoTotal=v=>v.parcelas.reduce((s,p)=>s+p.valor,0);
+const recebido=v=>v.parcelas.reduce((s,p)=>s+(p.recebido||0),0);
+function tarefas(){
+  const h=hoje(),t=[];
+  dados.leads.filter(l=>!["fechado","perdido"].includes(l.etapa)&&l.retorno&&l.retorno<=h)
+    .forEach(l=>t.push({tipo:"retorno",data:l.retorno,titulo:(l.retorno<h?"Retorno atrasado: ":"Retorno hoje: ")+l.nome,det:l.acao||"Falar com o lead",lead:l}));
+  dados.vendas.filter(v=>v.status!=="cancelada").forEach(v=>{
+    v.parcelas.filter(p=>p.recebido==null&&p.prevista<h).forEach(p=>t.push({tipo:"parcela",data:p.prevista,titulo:"Comissão a conferir: "+v.cliente,det:"Parcela "+p.n+" de "+brl(p.valor)+" prevista em "+dataBR(p.prevista),venda:v,parcela:p}));
+    if(v.pos.assembleia&&v.pos.assembleia>=h&&v.pos.assembleia<=somaDias(h,7))t.push({tipo:"assembleia",data:v.pos.assembleia,titulo:"Assembleia chegando: "+v.cliente,det:"Dia "+dataBR(v.pos.assembleia)+" · grupo "+(v.grupo||"—"),venda:v});
+    if(v.pos.ultimoContato&&v.pos.ultimoContato<somaDias(h,-30))t.push({tipo:"semcontato",data:v.pos.ultimoContato,titulo:"Sem contato há 30+ dias: "+v.cliente,det:"Último contato em "+dataBR(v.pos.ultimoContato),venda:v});
+    if(v.status==="atrasada")t.push({tipo:"atraso",data:h,titulo:"Cliente em atraso: "+v.cliente,det:"Falar sobre o boleto em aberto",venda:v});
+  });
+  return t.sort((a,b)=>a.data<b.data?-1:1);
+}
+function msgLead(l){const m=dados.mensagens[l.etapa]||dados.mensagens.retorno;return montar(m,{nome:l.nome.split(" ")[0],valor:brl(l.valor),data:dataBR(l.retorno)})}
+function msgVenda(v,tipo){return montar(dados.mensagens[tipo]||"",{nome:v.cliente.split(" ")[0],valor:brl(v.credito),data:dataBR(v.pos.assembleia)})}
+function btnWhats(tel,msg,rotulo){const l=linkWhats(tel,msg);return l?`<a class="btn whats" target="_blank" rel="noreferrer" href="${l}">${rotulo||"WhatsApp"}</a>`:""}
+
+/* ---------- telas ---------- */
+function avisoHTML(){return `<div class="aviso"><b>Grátis, sem cadastro.</b> Seus dados ficam só neste aparelho — antes de trocar de celular ou computador, faça o backup em <b>Ajustes</b>. ${localStorage.getItem(CHAVE_SENHA)?"Guarde seu código de recuperação de senha.":"Você pode proteger com senha em Ajustes e guardar o código de recuperação."}${dados.exemplo?"<br><b>Dados de exemplo</b> para você testar — apague em Ajustes quando começar de verdade.":""}</div>`}
+function telaPainel(){
+  const h=hoje(),mes=h.slice(0,7),t=tarefas();
+  const ativos=dados.leads.filter(l=>!["fechado","perdido"].includes(l.etapa));
+  const retornos=ativos.filter(l=>l.retorno&&l.retorno<=h).length;
+  const vendasMes=dados.vendas.filter(v=>v.data.startsWith(mes)&&v.status!=="cancelada");
+  const creditoMes=vendasMes.reduce((s,v)=>s+v.credito,0);
+  const comMes=dados.vendas.flatMap(v=>v.parcelas).filter(p=>p.prevista.startsWith(mes)).reduce((s,p)=>s+p.valor,0);
+  const recMes=dados.vendas.flatMap(v=>v.parcelas).filter(p=>p.dataRecebido&&p.dataRecebido.startsWith(mes)).reduce((s,p)=>s+(p.recebido||0),0);
+  const fechados=dados.leads.filter(l=>l.etapa==="fechado").length+dados.vendas.length;
+  const conv=dados.leads.length?Math.round(100*fechados/(dados.leads.length+dados.vendas.length)):0;
+  const parcelas=dados.vendas.flatMap(v=>v.parcelas);
+  const resolvido=parcelas.filter(p=>p.recebido!=null).reduce((s,p)=>s+p.recebido,0);
+  const pendente=parcelas.filter(p=>p.recebido==null).reduce((s,p)=>s+p.valor,0);
+  const meta=(rot,atual,alvo,fmt)=>alvo>0?`<div style="margin-bottom:10px"><div class="row"><span>${rot}</span><span class="sp"></span><b>${fmt(atual)} de ${fmt(alvo)}</b></div><div class="barra"><i style="width:${Math.min(100,Math.round(100*atual/alvo))}%"></i></div></div>`:"";
+  const agenda=ativos.filter(l=>l.retorno).sort((a,b)=>a.retorno<b.retorno?-1:1).slice(0,6);
+  return avisoHTML()+`
+  <div class="grid">
+    <div class="kpi"><b>${ativos.length}</b><span>leads ativos</span></div>
+    <div class="kpi ${retornos?"alerta":""}"><b>${retornos}</b><span>retornos para hoje/atrasados</span></div>
+    <div class="kpi"><b>${brl(comMes)}</b><span>comissão prevista no mês</span></div>
+    <div class="kpi"><b>${brl(recMes)}</b><span>comissão recebida no mês</span></div>
+    <div class="kpi"><b>${conv}%</b><span>conversão lead → venda</span></div>
+    <div class="kpi ${t.length?"alerta":""}"><b>${t.length}</b><span>alertas e tarefas</span></div>
+  </div>
+  <div class="card"><h3>Metas do mês</h3>
+    ${meta("Crédito vendido",creditoMes,dados.metas.credito,brl)||'<p class="muted">Defina suas metas em Ajustes.</p>'}
+    ${meta("Cotas vendidas",vendasMes.length,dados.metas.cotas,v=>v)}
+    ${meta("Comissão prevista",comMes,dados.metas.comissao,brl)}
+  </div>
+  <div class="card"><h3>Comissões: resolvido × pendente</h3>
+    <p>✅ Recebido: <b>${brl(resolvido)}</b> &nbsp;·&nbsp; ⏳ A receber: <b>${brl(pendente)}</b></p>
+    <button class="btn" onclick="ir('vendas')">Conferir comissões</button></div>
+  <h2>Agenda de retornos</h2>
+  ${agenda.length?agenda.map(l=>`<div class="card"><div class="row"><div><h3>${esc(l.nome)}</h3><span class="muted">${dataBR(l.retorno)} · ${esc(l.acao||"Retornar")} · ${brl(l.valor)}</span></div><span class="sp"></span>${l.retorno<h?'<span class="tag red">atrasado</span>':l.retorno===h?'<span class="tag amber">hoje</span>':""}${btnWhats(l.tel,msgLead(l))}</div></div>`).join(""):'<div class="card vazio">Nenhum retorno marcado.</div>'}
+  ${t.length?`<h2>Alertas</h2>`+t.slice(0,5).map(x=>`<div class="card"><b>${esc(x.titulo)}</b><br><span class="muted">${esc(x.det)}</span></div>`).join("")+`<button class="btn pri" onclick="ir('tarefas')">Ver todas as tarefas</button>`:""}`;
+}
+function telaLeads(){
+  const h=hoje();
+  const cont=e=>dados.leads.filter(l=>l.etapa===e).length;
+  let lista=dados.leads.filter(l=>(filtroEtapa==="todas"||l.etapa===filtroEtapa)&&(!busca||l.nome.toLowerCase().includes(busca.toLowerCase())));
+  const form=mostrandoFormLead||editLead?formLead(editLead?dados.leads.find(l=>l.id===editLead):null):"";
+  return `<div class="row"><h2 style="margin:0">Leads</h2><span class="sp"></span><button class="btn pri" onclick="novoLead()">+ Novo lead</button></div>
+  <p><input placeholder="Buscar por nome…" value="${esc(busca)}" oninput="busca=this.value;render(true)"></p>
+  <div class="row" style="margin-bottom:12px"><button class="chip ${filtroEtapa==="todas"?"on":""}" onclick="filtroEtapa='todas';render()">Todos (${dados.leads.length})</button>
+  ${ETAPAS.map(([e,n])=>`<button class="chip ${filtroEtapa===e?"on":""}" onclick="filtroEtapa='${e}';render()">${n} (${cont(e)})</button>`).join("")}</div>
+  ${form}
+  ${lista.length?lista.map(l=>`<div class="card">
+    <div class="row"><div><h3>${esc(l.nome)}</h3><span class="muted">${MODS[l.mod]||""} · ${brl(l.valor)} · ${ORIGENS[l.origem]||""}</span></div><span class="sp"></span>
+    <span class="tag">${ETAPAS.find(e=>e[0]===l.etapa)[1]}</span>
+    ${l.retorno&&l.retorno<h&&!["fechado","perdido"].includes(l.etapa)?'<span class="tag red">retorno atrasado</span>':l.retorno===h?'<span class="tag amber">retorno hoje</span>':""}</div>
+    <p class="muted" style="margin:6px 0">${l.acao?"Próxima ação: <b>"+esc(l.acao)+"</b>":""} ${l.retorno?"· retorno "+dataBR(l.retorno):""}</p>
+    <div class="row">${btnWhats(l.tel,msgLead(l),"WhatsApp pronto")}
+      ${!["fechado","perdido"].includes(l.etapa)?`<button class="btn" onclick="avancarLead('${l.id}')">Avançar etapa ›</button>
+      <button class="btn" onclick="converterLead('${l.id}')">Virou venda ✓</button>`:""}
+      <button class="btn" onclick="editLead='${l.id}';mostrandoFormLead=false;render()">Editar</button></div>
+    <details><summary>ver detalhes</summary><p class="muted">Telefone: ${esc(l.tel||"—")} · entrou em ${dataBR(l.criado)}<br>${esc(l.obs||"Sem observações.")}</p>
+    <button class="btn perigo" onclick="excluirLead('${l.id}')">Excluir lead</button></details>
+  </div>`).join(""):'<div class="card vazio">Nenhum lead aqui. Toque em “+ Novo lead”.</div>'}`;
+}
+function formLead(l){
+  l=l||{nome:"",tel:"",valor:"",mod:"auto",etapa:"novo",origem:"outro",retorno:hoje(),acao:"",obs:""};
+  return `<div class="card"><h3>${editLead?"Editar lead":"Novo lead"}</h3>
+  <div class="form2">
+   <div><label>Nome</label><input id="f_nome" value="${esc(l.nome)}"></div>
+   <div><label>WhatsApp (com DDD)</label><input id="f_tel" inputmode="tel" value="${esc(l.tel)}"></div>
+   <div><label>Crédito pretendido (R$)</label><input id="f_valor" inputmode="decimal" value="${l.valor||""}"></div>
+   <div><label>Modalidade</label><select id="f_mod">${Object.entries(MODS).map(([k,v])=>`<option value="${k}" ${l.mod===k?"selected":""}>${v}</option>`).join("")}</select></div>
+   <div><label>Etapa</label><select id="f_etapa">${ETAPAS.map(([k,v])=>`<option value="${k}" ${l.etapa===k?"selected":""}>${v}</option>`).join("")}</select></div>
+   <div><label>Origem</label><select id="f_origem">${Object.entries(ORIGENS).map(([k,v])=>`<option value="${k}" ${l.origem===k?"selected":""}>${v}</option>`).join("")}</select></div>
+   <div><label>Data de retorno</label><input id="f_retorno" type="date" value="${l.retorno||""}"></div>
+   <div><label>Próxima ação</label><input id="f_acao" value="${esc(l.acao)}" placeholder="Ex.: enviar simulação"></div>
+  </div>
+  <label>Observações</label><textarea id="f_obs" rows="2">${esc(l.obs)}</textarea>
+  <p class="row"><button class="btn pri" onclick="salvarLead()">Salvar lead</button>
+  <button class="btn" onclick="editLead=null;mostrandoFormLead=false;render()">Cancelar</button></p></div>`;
+}
+function telaVendas(){
+  const h=hoje();
+  const form=mostrandoFormVenda||editVenda?formVenda(editVenda?dados.vendas.find(v=>v.id===editVenda):null):"";
+  return `<div class="row"><h2 style="margin:0">Vendas e comissões</h2><span class="sp"></span><button class="btn pri" onclick="novaVenda()">+ Nova venda</button></div><p></p>${form}
+  ${dados.vendas.length?dados.vendas.map(v=>{
+    const tot=comissaoTotal(v),rec=recebido(v);
+    return `<div class="card"><div class="row"><div><h3>${esc(v.cliente)}</h3>
+    <span class="muted">${esc(v.adm||"")} · crédito ${brl(v.credito)} · grupo ${esc(v.grupo||"—")} cota ${esc(v.cota||"—")} · ${dataBR(v.data)}</span></div>
+    <span class="sp"></span><span class="tag ${v.status==="atrasada"?"red":v.status==="contemplada"?"green":""}">${v.status}</span></div>
+    <p>Comissão: <b>${brl(tot)}</b> · recebido <b>${brl(rec)}</b> · a receber <b>${brl(tot-rec)}</b></p>
+    <div class="barra"><i style="width:${tot?Math.min(100,Math.round(100*rec/tot)):0}%"></i></div>
+    <div class="row" style="margin-top:8px">${btnWhats(v.tel,msgVenda(v,"assembleia"),"WhatsApp assembleia")}
+    ${v.status==="atrasada"?btnWhats(v.tel,msgVenda(v,"atraso"),"WhatsApp atraso"):""}
+    <button class="btn" onclick="registrarContato('${v.id}')">Registrei contato hoje</button>
+    <button class="btn" onclick="editVenda='${v.id}';mostrandoFormVenda=false;render()">Editar</button></div>
+    <details><summary>ver detalhes — parcelas e pós-venda</summary>
+    <table><tr><th>Parcela</th><th>Prevista</th><th>Valor</th><th>Recebido</th><th></th></tr>
+    ${v.parcelas.map(p=>{const div=p.recebido!=null&&Math.abs(p.recebido-p.valor)>0.01;
+      return `<tr><td>${p.n}</td><td>${dataBR(p.prevista)}${p.recebido==null&&p.prevista<h?' <span class="tag red">vencida</span>':""}</td><td>${brl(p.valor)}</td>
+      <td>${p.recebido!=null?brl(p.recebido)+(div?' <span class="tag amber">divergente</span>':"")+"<br><span class='muted'>"+dataBR(p.dataRecebido)+"</span>":"—"}</td>
+      <td>${p.recebido==null?`<button class="btn" onclick="receberParcela('${v.id}',${p.n})">Recebi</button>`:`<button class="btn" onclick="desfazerParcela('${v.id}',${p.n})">Desfazer</button>`}</td></tr>`}).join("")}
+    </table>
+    <p class="muted">Assembleia: ${dataBR(v.pos.assembleia)} · último contato: ${dataBR(v.pos.ultimoContato)}
+    ${v.pos.contatos.length?"<br>Contatos: "+v.pos.contatos.map(c=>dataBR(c.data)).join(", "):""}</p>
+    <button class="btn perigo" onclick="excluirVenda('${v.id}')">Excluir venda</button></details></div>`}).join("")
+  :'<div class="card vazio">Nenhuma venda ainda. Toque em “+ Nova venda”.</div>'}`;
+}
+function formVenda(v){
+  v=v||{cliente:"",tel:"",adm:"",credito:"",grupo:"",cota:"",data:hoje(),status:"ativa",modelo:"carro2",pos:{assembleia:""}};
+  return `<div class="card"><h3>${editVenda?"Editar venda":"Nova venda"}</h3><div class="form2">
+   <div><label>Cliente</label><input id="v_cliente" value="${esc(v.cliente)}"></div>
+   <div><label>WhatsApp (com DDD)</label><input id="v_tel" inputmode="tel" value="${esc(v.tel)}"></div>
+   <div><label>Administradora</label><input id="v_adm" value="${esc(v.adm)}"></div>
+   <div><label>Crédito (R$)</label><input id="v_credito" inputmode="decimal" value="${v.credito||""}"></div>
+   <div><label>Grupo</label><input id="v_grupo" value="${esc(v.grupo)}"></div>
+   <div><label>Cota</label><input id="v_cota" value="${esc(v.cota)}"></div>
+   <div><label>Data da venda</label><input id="v_data" type="date" value="${v.data}"></div>
+   <div><label>Próxima assembleia</label><input id="v_assembleia" type="date" value="${v.pos.assembleia||""}"></div>
+   <div><label>Status</label><select id="v_status">${["ativa","atrasada","contemplada","cancelada"].map(s=>`<option ${v.status===s?"selected":""}>${s}</option>`).join("")}</select></div>
+   <div><label>Comissão (modelo)</label><select id="v_modelo">${Object.entries(MODELOS).map(([k,m])=>`<option value="${k}" ${v.modelo===k?"selected":""}>${m.nome} (${m.p.join("% + ")}%)</option>`).join("")}</select></div>
+  </div>
+  <label>Percentuais personalizados (separados por ; — só se escolher Personalizado)</label>
+  <input id="v_perc" placeholder="Ex.: 1,5; 1,5" value="${v.modelo==="personalizado"&&v.parcelas?esc(v.parcelas.map(p=>(100*p.valor/v.credito).toFixed(2).replace(".",",")).join("; ")):""}">
+  <p class="muted">As parcelas de comissão são geradas a partir do crédito, uma por mês, previstas 5 dias após cada mês da venda. ${editVenda?"Editar regenera as parcelas mantendo as já recebidas pelo número.":""}</p>
+  <p class="row"><button class="btn pri" onclick="salvarVenda()">Salvar venda</button>
+  <button class="btn" onclick="editVenda=null;mostrandoFormVenda=false;render()">Cancelar</button></p></div>`;
+}
+function telaTarefas(){
+  const t=tarefas();
+  return `<h2>Tarefas e alertas</h2><p class="muted">Geradas dos seus retornos, parcelas, assembleias e pós-venda. Mensagem pronta, você confere e envia um a um.</p>
+  ${t.length?t.map((x,i)=>`<div class="card"><div class="row"><div><h3>${esc(x.titulo)}</h3><span class="muted">${esc(x.det)}</span></div><span class="sp"></span>
+    ${x.lead?btnWhats(x.lead.tel,msgLead(x.lead))+"<button class='btn' onclick=\"adiarRetorno('"+x.lead.id+"')\">Retornar amanhã</button>":""}
+    ${x.venda?btnWhats(x.venda.tel,msgVenda(x.venda,x.tipo==="atraso"?"atraso":"assembleia")):""}
+    ${x.tipo==="parcela"?`<button class="btn pri" onclick="receberParcela('${x.venda.id}',${x.parcela.n})">Recebi</button>`:""}
+    ${x.tipo==="semcontato"||x.tipo==="assembleia"?`<button class="btn" onclick="registrarContato('${x.venda.id}')">Registrei contato</button>`:""}
+    </div></div>`).join(""):'<div class="card vazio">Nada pendente. Tudo conferido ✓</div>'}`;
+}
+function telaAjustes(){
+  const temSenha=!!localStorage.getItem(CHAVE_SENHA);
+  return `<h2>Ajustes</h2>${avisoHTML()}
+  <div class="card"><h3>Metas do mês</h3><div class="form2">
+   <div><label>Crédito (R$)</label><input id="m_credito" inputmode="decimal" value="${dados.metas.credito||""}"></div>
+   <div><label>Cotas</label><input id="m_cotas" inputmode="numeric" value="${dados.metas.cotas||""}"></div>
+   <div><label>Comissão (R$)</label><input id="m_comissao" inputmode="decimal" value="${dados.metas.comissao||""}"></div></div>
+   <p><button class="btn pri" onclick="salvarMetas()">Salvar metas</button></p></div>
+  <div class="card"><h3>Mensagens prontas de WhatsApp</h3>
+   <p class="muted">Use {nome}, {valor} e {data}. A mensagem abre pronta no WhatsApp; você confere e envia um a um.</p>
+   ${Object.keys(MSG_PADRAO).map(k=>`<label>${{novo:"Lead novo",qualificacao:"Qualificação",simulacao:"Simulação",negociacao:"Negociação",fechado:"Fechado",retorno:"Retorno",assembleia:"Assembleia",atraso:"Atraso"}[k]}</label><textarea id="msg_${k}" rows="2">${esc(dados.mensagens[k]||"")}</textarea>`).join("")}
+   <p><button class="btn pri" onclick="salvarMensagens()">Salvar mensagens</button></p></div>
+  <div class="card"><h3>Backup e Excel</h3>
+   <p class="muted">Exporte o backup antes de trocar de aparelho. Importar substitui os dados atuais.</p>
+   <div class="row"><button class="btn pri" onclick="exportarBackup()">Exportar backup</button>
+   <label class="btn" style="margin:0">Importar backup<input type="file" accept=".json,application/json" style="display:none" onchange="importarBackup(this)"></label>
+   <button class="btn" onclick="exportarExcel()">Exportar Excel</button></div></div>
+  <div class="card"><h3>Senha do aparelho</h3>
+   ${temSenha?`<p class="muted">Senha ativa. Guarde seu código de recuperação — sem ele e sem a senha, não há como abrir.</p>
+   <div class="row"><button class="btn" onclick="trocarSenha()">Trocar senha</button><button class="btn perigo" onclick="removerSenha()">Remover senha</button></div>`
+   :`<p class="muted">Opcional. Ao criar, você recebe um código de recuperação mostrado uma única vez — guarde em lugar seguro.</p>
+   <button class="btn pri" onclick="criarSenha()">Proteger com senha</button>`}</div>
+  <div class="card"><h3>Começar</h3><div class="row">
+   <button class="btn" onclick="restaurarExemplo()">Restaurar dados de exemplo</button>
+   <button class="btn perigo" onclick="comecarZero()">Apagar tudo e começar do zero</button></div></div>
+  <p class="muted" style="text-align:center">CRM do Vendedor · Tá ConferidoPro — Sistema não precisa ser complicado. Precisa ser eficiente.</p>`;
+}
+
+/* ---------- ações ---------- */
+function ir(a){aba=a;render();window.scrollTo(0,0)}
+function novoLead(){mostrandoFormLead=true;editLead=null;render()}
+function salvarLead(){
+  const g=i=>document.getElementById(i).value.trim();
+  if(!g("f_nome"))return toast("Informe o nome do lead.");
+  const base={nome:g("f_nome"),tel:g("f_tel"),valor:num(g("f_valor")),mod:g("f_mod"),etapa:g("f_etapa"),origem:g("f_origem"),retorno:g("f_retorno"),acao:g("f_acao"),obs:g("f_obs")};
+  if(editLead){Object.assign(dados.leads.find(l=>l.id===editLead),base);editLead=null;toast("Lead atualizado ✓")}
+  else{dados.leads.unshift({id:id(),criado:hoje(),...base});mostrandoFormLead=false;toast("Lead salvo ✓")}
+  salvar();
+}
+function avancarLead(lid){const l=dados.leads.find(x=>x.id===lid);const i=ETAPAS.findIndex(e=>e[0]===l.etapa);
+  if(i<4){l.etapa=ETAPAS[i+1][0];l.retorno=somaDias(hoje(),1);toast("Lead em "+ETAPAS[i+1][1]+" ✓")}salvar()}
+function excluirLead(lid){if(confirm("Excluir este lead?")){dados.leads=dados.leads.filter(l=>l.id!==lid);salvar()}}
+function adiarRetorno(lid){dados.leads.find(l=>l.id===lid).retorno=somaDias(hoje(),1);salvar();toast("Retorno marcado para amanhã ✓")}
+function converterLead(lid){const l=dados.leads.find(x=>x.id===lid);l.etapa="fechado";
+  editVenda=null;mostrandoFormVenda=true;aba="vendas";salvar();
+  setTimeout(()=>{const c=document.getElementById("v_cliente");if(c){c.value=l.nome;document.getElementById("v_tel").value=l.tel;document.getElementById("v_credito").value=l.valor||""}},50);
+  toast("Lead fechado! Complete a venda ✓")}
+function novaVenda(){mostrandoFormVenda=true;editVenda=null;render()}
+function salvarVenda(){
+  const g=i=>document.getElementById(i).value.trim();
+  if(!g("v_cliente")||!num(g("v_credito")))return toast("Informe cliente e crédito.");
+  const modelo=g("v_modelo"),credito=num(g("v_credito")),data=g("v_data")||hoje();
+  let perc=MODELOS[modelo].p;
+  if(modelo==="personalizado"){perc=g("v_perc").split(/[;]/).map(x=>num(x)).filter(x=>x>0);if(!perc.length)return toast("Informe os percentuais, ex.: 1,5; 1,5")}
+  const antigas=editVenda?(dados.vendas.find(v=>v.id===editVenda)||{}).parcelas||[]:[];
+  const parcelas=perc.map((pc,i)=>{const a=antigas[i];
+    return {n:i+1,prevista:somaDias(somaMeses(data,i),5),valor:+(credito*pc/100).toFixed(2),
+      recebido:a?a.recebido:null,dataRecebido:a?a.dataRecebido:""}});
+  const base={cliente:g("v_cliente"),tel:g("v_tel"),adm:g("v_adm"),credito,grupo:g("v_grupo"),cota:g("v_cota"),
+    data,status:g("v_status"),modelo,parcelas};
+  if(editVenda){const v=dados.vendas.find(x=>x.id===editVenda);Object.assign(v,base);v.pos.assembleia=g("v_assembleia");editVenda=null;toast("Venda atualizada ✓")}
+  else{dados.vendas.unshift({id:id(),...base,pos:{assembleia:g("v_assembleia"),ultimoContato:hoje(),contatos:[]}});mostrandoFormVenda=false;toast("Venda salva ✓ comissão "+brl(parcelas.reduce((s,p)=>s+p.valor,0)))}
+  salvar();
+}
+function receberParcela(vid,n){const v=dados.vendas.find(x=>x.id===vid),p=v.parcelas.find(x=>x.n===n);
+  const r=prompt("Valor recebido da parcela "+n+" (previsto "+brl(p.valor)+"):",String(p.valor).replace(".",","));
+  if(r==null)return;p.recebido=num(r);p.dataRecebido=hoje();salvar();toast("Parcela registrada ✓")}
+function desfazerParcela(vid,n){const p=dados.vendas.find(x=>x.id===vid).parcelas.find(x=>x.n===n);p.recebido=null;p.dataRecebido="";salvar()}
+function registrarContato(vid){const v=dados.vendas.find(x=>x.id===vid);v.pos.ultimoContato=hoje();v.pos.contatos.push({data:hoje()});salvar();toast("Contato registrado ✓")}
+function excluirVenda(vid){if(confirm("Excluir esta venda e suas comissões?")){dados.vendas=dados.vendas.filter(v=>v.id!==vid);salvar()}}
+function salvarMetas(){const g=i=>num(document.getElementById(i).value);
+  dados.metas={credito:g("m_credito"),cotas:g("m_cotas"),comissao:g("m_comissao")};salvar();toast("Metas salvas ✓")}
+function salvarMensagens(){Object.keys(MSG_PADRAO).forEach(k=>dados.mensagens[k]=document.getElementById("msg_"+k).value);salvar();toast("Mensagens salvas ✓")}
+function baixar(nome,conteudo,tipo){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([conteudo],{type:tipo}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function exportarBackup(){baixar("crm-vendedor-backup-"+hoje()+".json",JSON.stringify({app:"crm-vendedor",versao:1,exportadoEm:new Date().toISOString(),dados},null,2),"application/json");toast("Backup exportado ✓ guarde o arquivo")}
+function importarBackup(input){const f=input.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const j=JSON.parse(r.result);const d=j.dados||j;
+    if(!Array.isArray(d.leads)||!Array.isArray(d.vendas))throw 0;
+    if(!confirm("Importar substitui os dados atuais deste aparelho. Continuar?"))return;
+    dados={exemplo:false,metas:d.metas||{credito:0,cotas:0,comissao:0},mensagens:{...MSG_PADRAO,...(d.mensagens||{})},leads:d.leads,vendas:d.vendas};
+    salvar();toast("Backup importado ✓")}catch(e){toast("Arquivo inválido. Nada foi alterado.")}};
+  r.readAsText(f)}
+function exportarExcel(){
+  const cel=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  let csv="﻿VENDAS E COMISSÕES\nCliente;Administradora;Crédito;Grupo;Cota;Data;Status;Comissão total;Recebido;A receber\n";
+  dados.vendas.forEach(v=>{csv+=[v.cliente,v.adm,v.credito,v.grupo,v.cota,dataBR(v.data),v.status,comissaoTotal(v).toFixed(2),recebido(v).toFixed(2),(comissaoTotal(v)-recebido(v)).toFixed(2)].map(cel).join(";")+"\n"});
+  csv+="\nLEADS\nNome;WhatsApp;Crédito pretendido;Modalidade;Etapa;Origem;Retorno;Próxima ação\n";
+  dados.leads.forEach(l=>{csv+=[l.nome,l.tel,l.valor,MODS[l.mod]||"",ETAPAS.find(e=>e[0]===l.etapa)[1],ORIGENS[l.origem]||"",dataBR(l.retorno),l.acao].map(cel).join(";")+"\n"});
+  baixar("crm-vendedor-"+hoje()+".csv",csv,"text/csv;charset=utf-8");toast("Excel exportado ✓")}
+function restaurarExemplo(){if(confirm("Voltar aos dados de exemplo? Os dados atuais serão substituídos.")){dados=exemplo();salvar();toast("Exemplo restaurado ✓")}}
+function comecarZero(){if(confirm("Apagar TODOS os dados deste aparelho e começar do zero? Faça backup antes se precisar.")){dados=vazio();salvar();toast("Tudo limpo. Bom trabalho! ✓")}}
+
+/* ---------- senha local + código de recuperação ---------- */
+async function hash(txt,salt){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+txt));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function definirSenha(senha){
+  const salt=id()+id(),codigo=(id().slice(0,4)+"-"+id().slice(0,4)).toUpperCase();
+  localStorage.setItem(CHAVE_SENHA,JSON.stringify({salt,senha:await hash(senha,salt),codigo:await hash(codigo,salt)}));
+  alert("Código de recuperação (mostrado só agora):\n\n"+codigo+"\n\nAnote e guarde em lugar seguro. Sem a senha e sem este código, não há como abrir a ferramenta.");
+}
+async function criarSenha(){const s=prompt("Crie uma senha (mínimo 4 caracteres):");if(!s)return;
+  if(s.length<4)return toast("Senha muito curta.");
+  if(prompt("Repita a senha:")!==s)return toast("As senhas não conferem.");
+  await definirSenha(s);render();toast("Senha ativada ✓")}
+async function trocarSenha(){const atual=prompt("Senha atual:");if(atual==null)return;
+  const reg=JSON.parse(localStorage.getItem(CHAVE_SENHA));
+  if(await hash(atual,reg.salt)!==reg.senha)return toast("Senha atual incorreta.");
+  const nova=prompt("Nova senha (mínimo 4 caracteres):");if(!nova||nova.length<4)return toast("Senha muito curta.");
+  await definirSenha(nova);render();toast("Senha trocada ✓ novo código gerado")}
+async function removerSenha(){const atual=prompt("Digite a senha para remover:");if(atual==null)return;
+  const reg=JSON.parse(localStorage.getItem(CHAVE_SENHA));
+  if(await hash(atual,reg.salt)!==reg.senha)return toast("Senha incorreta.");
+  localStorage.removeItem(CHAVE_SENHA);render();toast("Senha removida ✓")}
+async function desbloquear(){const reg=JSON.parse(localStorage.getItem(CHAVE_SENHA)||"null");if(!reg)return;
+  const s=document.getElementById("lockSenha").value;
+  if(await hash(s,reg.salt)===reg.senha){document.getElementById("lock").style.display="none"}
+  else document.getElementById("lockErro").textContent="Senha incorreta."}
+async function usarCodigo(){const reg=JSON.parse(localStorage.getItem(CHAVE_SENHA)||"null");if(!reg)return;
+  const c=prompt("Digite o código de recuperação:");if(!c)return;
+  if(await hash(c.trim().toUpperCase(),reg.salt)!==reg.codigo){document.getElementById("lockErro").textContent="Código incorreto.";return}
+  const nova=prompt("Código aceito. Crie uma nova senha (mínimo 4 caracteres):");
+  if(!nova||nova.length<4)return;
+  await definirSenha(nova);document.getElementById("lock").style.display="none";render()}
+
+/* ---------- render ---------- */
+const ABAS=[["painel","🏠","Painel"],["leads","🎯","Leads"],["vendas","💰","Vendas"],["tarefas","🔔","Tarefas"],["ajustes","⚙️","Ajustes"]];
+function render(manterFoco){
+  document.getElementById("nav").innerHTML=ABAS.map(([a,i,n])=>`<button class="${aba===a?"on":""}" onclick="ir('${a}')"><i>${i}</i>${n}</button>`).join("");
+  const tela={painel:telaPainel,leads:telaLeads,vendas:telaVendas,tarefas:telaTarefas,ajustes:telaAjustes}[aba];
+  document.getElementById("app").innerHTML=tela();
+  if(manterFoco){const inp=document.querySelector("main input");if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}}
+}
+render();
+if(localStorage.getItem(CHAVE_SENHA))document.getElementById("lock").style.display="grid";
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
