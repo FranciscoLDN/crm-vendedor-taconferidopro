@@ -38,3 +38,9 @@ Nome conferido em 2026-12-18: **`crm-vendedor.vercel.app` já é de outra pessoa
 6. Conferir o link ao vivo e só então ligar o botão na seção "Ferramentas gratuitas" do site.
 
 Commit sugerido: `CRM do Vendedor ferramenta gratuita`
+
+## Auditoria 2026-12-19 — primeiro acesso
+- No primeiro acesso (sem dados salvos e sem senha), abre a tela de boas-vindas explicando: dados só neste aparelho, clientes de exemplo, criar senha (opcional), código de recuperação mostrado uma única vez e o aviso de que sem senha e sem código não há como abrir.
+- Botões: **Criar minha senha agora** ou **Entrar sem senha por enquanto** (dá para criar depois em Ajustes → Senha do aparelho). Quem já usa não vê a tela de novo.
+- Tela de senha explica que é a senha criada neste aparelho e que o esquecimento se resolve com o código de recuperação.
+- Cache `crm-vendedor-v2-primeiro-acesso`.

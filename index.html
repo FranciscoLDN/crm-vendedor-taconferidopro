@@ -46,31 +46,56 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 .vazio{text-align:center;color:var(--muted);padding:26px 10px}
 #lock{position:fixed;inset:0;background:var(--navy);color:#fff;display:none;place-items:center;z-index:50;padding:20px}
 #lock .box{max-width:360px;width:100%;text-align:center}
+#boasVindas{position:fixed;inset:0;background:rgba(10,37,64,.72);display:none;place-items:center;z-index:50;padding:16px;overflow:auto}
+#boasVindas .box{background:#fff;border-radius:18px;max-width:440px;width:100%;padding:24px 22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+#boasVindas h2{margin:8px 0 6px;text-align:center}
+#boasVindas .passos{margin:14px 0;padding-left:22px;line-height:1.65;font-size:15px}
+#boasVindas .alerta-codigo{background:#fff7e6;border:1px solid #f2c94c;border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.5;margin-bottom:14px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:var(--navy);color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;z-index:60;display:none;max-width:92vw;text-align:center}
 h2{font-size:19px;margin:18px 0 10px}
+
+/* Padrão logo Tá ConferidoPro: Pro + check verdes */
+.tcp-pro{color:#00a85c;display:inline !important}
+.tcp-check{color:#17c964;font-weight:900;margin-left:1px;display:inline !important}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">✓</div>
-  <div><h1>CRM do Vendedor</h1><small>Tá ConferidoPro · ferramenta gratuita</small></div>
+  <div><h1>CRM do Vendedor</h1><small>Tá Conferido<span class="tcp-pro">Pro</span><span class="tcp-check" aria-hidden="true">✓</span> · ferramenta gratuita</small></div>
 </header>
 <main id="app"></main>
 <nav id="nav"></nav>
 <div id="lock"><div class="box">
   <div class="logo" style="margin:0 auto 12px;width:56px;height:56px;font-size:32px">✓</div>
   <h2 style="color:#fff">CRM do Vendedor</h2>
-  <p>Digite sua senha para abrir.</p>
+  <p>Digite a senha que <b>você criou neste aparelho</b> para abrir.<br>
+  <small style="color:#bcd2ea">Esqueceu? Use o código de recuperação que foi mostrado quando a senha foi criada.</small></p>
   <input id="lockSenha" type="password" inputmode="numeric" placeholder="Senha" autocomplete="current-password">
   <p><button class="btn pri" style="width:100%" onclick="desbloquear()">Abrir</button></p>
   <p><button class="btn" style="width:100%" onclick="usarCodigo()">Esqueci — usar código de recuperação</button></p>
   <p id="lockErro" style="color:#ffb4ab"></p>
 </div></div>
+<div id="boasVindas" role="dialog" aria-modal="true" aria-labelledby="bvTitulo"><div class="box">
+  <div class="logo" style="margin:0 auto;width:56px;height:56px;font-size:32px">✓</div>
+  <h2 id="bvTitulo">Bem-vindo ao CRM do Vendedor</h2>
+  <p class="muted" style="text-align:center;margin:0">Grátis, sem cadastro. Seus dados ficam <b>só neste aparelho</b> — os clientes que você vai ver agora são de <b>exemplo</b>, para testar.</p>
+  <ol class="passos">
+    <li><b>Crie uma senha</b> para proteger a ferramenta neste aparelho (mínimo 4 caracteres).</li>
+    <li>Ao criar, aparece um <b>código de recuperação</b>, mostrado <b>uma única vez</b>.</li>
+    <li><b>Anote o código</b> e guarde em lugar seguro: é ele que abre a ferramenta se você esquecer a senha.</li>
+  </ol>
+  <div class="alerta-codigo">⚠️ Sem a senha <b>e</b> sem o código de recuperação, não há como abrir — nem a Tá ConferidoPro consegue recuperar, porque os dados não saem do seu aparelho.</div>
+  <p style="margin:0 0 8px"><button class="btn pri" style="width:100%" onclick="boasVindasSenha()">Criar minha senha agora</button></p>
+  <p style="margin:0"><button class="btn" style="width:100%" onclick="boasVindasSemSenha()">Entrar sem senha por enquanto</button></p>
+  <p class="muted" style="text-align:center;margin:10px 0 0">Sem senha, você pode criar depois em <b>Ajustes → Senha do aparelho</b>.</p>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
 "use strict";
-const CHAVE="crm-vendedor-v1", CHAVE_SENHA="crm-vendedor-senha-v1";
+const CHAVE="crm-vendedor-v1", CHAVE_SENHA="crm-vendedor-senha-v1", CHAVE_BOAS="crm-vendedor-boas-vindas-v1";
+const primeiroAcesso=!localStorage.getItem(CHAVE)&&!localStorage.getItem(CHAVE_BOAS);
 const ETAPAS=[["novo","Novo"],["qualificacao","Qualificação"],["simulacao","Simulação"],["negociacao","Negociação"],["fechado","Fechado"],["perdido","Perdido"]];
 const MODS={auto:"Automóvel",imovel:"Imóvel",moto:"Moto",pesado:"Pesado",servico:"Serviço"};
 const ORIGENS={indicacao:"Indicação",instagram:"Instagram",facebook:"Facebook",whatsapp:"WhatsApp",anuncio:"Anúncio",outro:"Outro"};
@@ -303,7 +328,7 @@ function telaAjustes(){
   <div class="card"><h3>Começar</h3><div class="row">
    <button class="btn" onclick="restaurarExemplo()">Restaurar dados de exemplo</button>
    <button class="btn perigo" onclick="comecarZero()">Apagar tudo e começar do zero</button></div></div>
-  <p class="muted" style="text-align:center">CRM do Vendedor · Tá ConferidoPro — Sistema não precisa ser complicado. Precisa ser eficiente.</p>`;
+  <p class="muted" style="text-align:center">CRM do Vendedor · Tá Conferido<span class="tcp-pro">Pro</span><span class="tcp-check" aria-hidden="true">✓</span> — Sistema não precisa ser complicado. Precisa ser eficiente.</p>`;
 }
 
 /* ---------- ações ---------- */
@@ -378,10 +403,15 @@ async function definirSenha(senha){
   localStorage.setItem(CHAVE_SENHA,JSON.stringify({salt,senha:await hash(senha,salt),codigo:await hash(codigo,salt)}));
   alert("Código de recuperação (mostrado só agora):\n\n"+codigo+"\n\nAnote e guarde em lugar seguro. Sem a senha e sem este código, não há como abrir a ferramenta.");
 }
-async function criarSenha(){const s=prompt("Crie uma senha (mínimo 4 caracteres):");if(!s)return;
-  if(s.length<4)return toast("Senha muito curta.");
-  if(prompt("Repita a senha:")!==s)return toast("As senhas não conferem.");
-  await definirSenha(s);render();toast("Senha ativada ✓")}
+async function criarSenha(){const s=prompt("Crie uma senha (mínimo 4 caracteres):");if(!s)return false;
+  if(s.length<4){toast("Senha muito curta.");return false}
+  if(prompt("Repita a senha:")!==s){toast("As senhas não conferem.");return false}
+  await definirSenha(s);render();toast("Senha ativada ✓");return true}
+async function boasVindasSenha(){
+  if(await criarSenha()){localStorage.setItem(CHAVE_BOAS,"1");document.getElementById("boasVindas").style.display="none"}}
+function boasVindasSemSenha(){
+  localStorage.setItem(CHAVE_BOAS,"1");document.getElementById("boasVindas").style.display="none";
+  toast("Tudo bem — crie a senha depois em Ajustes, se quiser.")}
 async function trocarSenha(){const atual=prompt("Senha atual:");if(atual==null)return;
   const reg=JSON.parse(localStorage.getItem(CHAVE_SENHA));
   if(await hash(atual,reg.salt)!==reg.senha)return toast("Senha atual incorreta.");
@@ -412,6 +442,7 @@ function render(manterFoco){
 }
 render();
 if(localStorage.getItem(CHAVE_SENHA))document.getElementById("lock").style.display="grid";
+else if(primeiroAcesso)document.getElementById("boasVindas").style.display="grid";
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
