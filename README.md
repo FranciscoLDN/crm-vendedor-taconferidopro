@@ -44,3 +44,13 @@ Commit sugerido: `CRM do Vendedor ferramenta gratuita`
 - Botões: **Criar minha senha agora** ou **Entrar sem senha por enquanto** (dá para criar depois em Ajustes → Senha do aparelho). Quem já usa não vê a tela de novo.
 - Tela de senha explica que é a senha criada neste aparelho e que o esquecimento se resolve com o código de recuperação.
 - Cache `crm-vendedor-v2-primeiro-acesso`.
+
+## Demonstração individual 2026-12-21 — sem senha
+- Links do site: `?demonstracao=1&modelo=especialista` (ContemplaPro Especialista) e `?demonstracao=1&modelo=autonomo` (CRM do Vendedor Autônomo).
+- A demonstração abre direto, sem login, sem tela de boas-vindas e sem pedir/oferecer senha, igual às outras demonstrações.
+- Usa somente dados de exemplo em memória: não lê nem altera os dados reais nem a senha da ferramenta gratuita salvos no aparelho; fechar/atualizar volta ao exemplo.
+- Em Ajustes da demonstração não há backup, senha nem apagar dados.
+- A ferramenta gratuita aberta sem `demonstracao=1` continua igual, com senha opcional do aparelho.
+- Cache `crm-vendedor-v5-demonstracao-sem-senha`.
+- Analisar IA PRO de modelo somente na demonstração: botão flutuante, focos, pergunta opcional respondida com dados de exemplo, prioridades, Executar no modelo, texto pronto/WhatsApp manual e selo de demonstração. Não aparece na ferramenta gratuita.
+- Cache `crm-vendedor-v6-demonstracao-ia-modelo`.

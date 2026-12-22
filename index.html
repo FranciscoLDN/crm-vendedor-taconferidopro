@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#0a2540">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="assistente-ia-demo.css">
 <style>
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef2f7;color:#12263a;-webkit-text-size-adjust:100%}
@@ -62,7 +63,7 @@ h2{font-size:19px;margin:18px 0 10px}
 <body>
 <header>
   <div class="logo">✓</div>
-  <div><h1>CRM do Vendedor</h1><small>Tá Conferido<span class="tcp-pro">Pro</span><span class="tcp-check" aria-hidden="true">✓</span> · ferramenta gratuita</small></div>
+  <div><h1 id="tituloApp">CRM do Vendedor</h1><small id="subtituloApp">Tá Conferido<span class="tcp-pro">Pro</span><span class="tcp-check" aria-hidden="true">✓</span> · ferramenta gratuita</small></div>
 </header>
 <main id="app"></main>
 <nav id="nav"></nav>
@@ -95,7 +96,10 @@ h2{font-size:19px;margin:18px 0 10px}
 <script>
 "use strict";
 const CHAVE="crm-vendedor-v1", CHAVE_SENHA="crm-vendedor-senha-v1", CHAVE_BOAS="crm-vendedor-boas-vindas-v1";
-const primeiroAcesso=!localStorage.getItem(CHAVE)&&!localStorage.getItem(CHAVE_BOAS);
+const PARAMS=new URLSearchParams(location.search);
+const DEMONSTRACAO=PARAMS.get("demonstracao")==="1";
+const MODELO_DEMO=PARAMS.get("modelo")==="especialista"?"ContemplaPro Especialista":"CRM do Vendedor Autônomo";
+const primeiroAcesso=!DEMONSTRACAO&&!localStorage.getItem(CHAVE)&&!localStorage.getItem(CHAVE_BOAS);
 const ETAPAS=[["novo","Novo"],["qualificacao","Qualificação"],["simulacao","Simulação"],["negociacao","Negociação"],["fechado","Fechado"],["perdido","Perdido"]];
 const MODS={auto:"Automóvel",imovel:"Imóvel",moto:"Moto",pesado:"Pesado",servico:"Serviço"};
 const ORIGENS={indicacao:"Indicação",instagram:"Instagram",facebook:"Facebook",whatsapp:"WhatsApp",anuncio:"Anúncio",outro:"Outro"};
@@ -143,10 +147,18 @@ function exemplo(){
 }
 function vazio(){return {exemplo:false,metas:{credito:0,cotas:0,comissao:0},mensagens:{...MSG_PADRAO},leads:[],vendas:[]}}
 let dados;
-try{dados=JSON.parse(localStorage.getItem(CHAVE))||exemplo()}catch(e){dados=exemplo()}
-if(!dados.leads||!dados.vendas)dados=exemplo();
+if(DEMONSTRACAO)dados=exemplo();
+else{
+  try{dados=JSON.parse(localStorage.getItem(CHAVE))||exemplo()}catch(e){dados=exemplo()}
+  if(!dados.leads||!dados.vendas)dados=exemplo();
+}
 let aba="painel", filtroEtapa="todas", busca="", editLead=null, editVenda=null, mostrandoFormLead=false, mostrandoFormVenda=false;
-function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(dados))}catch(e){toast("Sem espaço no aparelho para salvar.")}render()}
+function salvar(){
+  if(!DEMONSTRACAO){
+    try{localStorage.setItem(CHAVE,JSON.stringify(dados))}catch(e){toast("Sem espaço no aparelho para salvar.")}
+  }
+  render();
+}
 function toast(m){const t=document.getElementById("toast");t.textContent=m;t.style.display="block";clearTimeout(t._x);t._x=setTimeout(()=>t.style.display="none",3200)}
 
 /* ---------- cálculos ---------- */
@@ -169,7 +181,10 @@ function msgVenda(v,tipo){return montar(dados.mensagens[tipo]||"",{nome:v.client
 function btnWhats(tel,msg,rotulo){const l=linkWhats(tel,msg);return l?`<a class="btn whats" target="_blank" rel="noreferrer" href="${l}">${rotulo||"WhatsApp"}</a>`:""}
 
 /* ---------- telas ---------- */
-function avisoHTML(){return `<div class="aviso"><b>Grátis, sem cadastro.</b> Seus dados ficam só neste aparelho — antes de trocar de celular ou computador, faça o backup em <b>Ajustes</b>. ${localStorage.getItem(CHAVE_SENHA)?"Guarde seu código de recuperação de senha.":"Você pode proteger com senha em Ajustes e guardar o código de recuperação."}${dados.exemplo?"<br><b>Dados de exemplo</b> para você testar — apague em Ajustes quando começar de verdade.":""}</div>`}
+function avisoHTML(){
+  if(DEMONSTRACAO)return `<div class="aviso"><b>Demonstração — ${MODELO_DEMO}.</b> Dados de exemplo, sem login e sem senha. Pode testar à vontade: nada fica salvo. O plano individual está em preparação, com login próprio, dados na nuvem e Analisar IA PRO.</div>`;
+  return `<div class="aviso"><b>Grátis, sem cadastro.</b> Seus dados ficam só neste aparelho — antes de trocar de celular ou computador, faça o backup em <b>Ajustes</b>. ${localStorage.getItem(CHAVE_SENHA)?"Guarde seu código de recuperação de senha.":"Você pode proteger com senha em Ajustes e guardar o código de recuperação."}${dados.exemplo?"<br><b>Dados de exemplo</b> para você testar — apague em Ajustes quando começar de verdade.":""}</div>`;
+}
 function telaPainel(){
   const h=hoje(),mes=h.slice(0,7),t=tarefas();
   const ativos=dados.leads.filter(l=>!["fechado","perdido"].includes(l.etapa));
@@ -304,7 +319,7 @@ function telaTarefas(){
     </div></div>`).join(""):'<div class="card vazio">Nada pendente. Tudo conferido ✓</div>'}`;
 }
 function telaAjustes(){
-  const temSenha=!!localStorage.getItem(CHAVE_SENHA);
+  const temSenha=!DEMONSTRACAO&&!!localStorage.getItem(CHAVE_SENHA);
   return `<h2>Ajustes</h2>${avisoHTML()}
   <div class="card"><h3>Metas do mês</h3><div class="form2">
    <div><label>Crédito (R$)</label><input id="m_credito" inputmode="decimal" value="${dados.metas.credito||""}"></div>
@@ -315,7 +330,7 @@ function telaAjustes(){
    <p class="muted">Use {nome}, {valor} e {data}. A mensagem abre pronta no WhatsApp; você confere e envia um a um.</p>
    ${Object.keys(MSG_PADRAO).map(k=>`<label>${{novo:"Lead novo",qualificacao:"Qualificação",simulacao:"Simulação",negociacao:"Negociação",fechado:"Fechado",retorno:"Retorno",assembleia:"Assembleia",atraso:"Atraso"}[k]}</label><textarea id="msg_${k}" rows="2">${esc(dados.mensagens[k]||"")}</textarea>`).join("")}
    <p><button class="btn pri" onclick="salvarMensagens()">Salvar mensagens</button></p></div>
-  <div class="card"><h3>Backup e Excel</h3>
+${DEMONSTRACAO?`<div class="card"><h3>Demonstração</h3><p class="muted">Sem login, sem senha e sem backup: esta tela é só para conhecer o modelo. Ao fechar ou atualizar, os dados de exemplo voltam ao começo.</p></div>`:`  <div class="card"><h3>Backup e Excel</h3>
    <p class="muted">Exporte o backup antes de trocar de aparelho. Importar substitui os dados atuais.</p>
    <div class="row"><button class="btn pri" onclick="exportarBackup()">Exportar backup</button>
    <label class="btn" style="margin:0">Importar backup<input type="file" accept=".json,application/json" style="display:none" onchange="importarBackup(this)"></label>
@@ -327,7 +342,7 @@ function telaAjustes(){
    <button class="btn pri" onclick="criarSenha()">Proteger com senha</button>`}</div>
   <div class="card"><h3>Começar</h3><div class="row">
    <button class="btn" onclick="restaurarExemplo()">Restaurar dados de exemplo</button>
-   <button class="btn perigo" onclick="comecarZero()">Apagar tudo e começar do zero</button></div></div>
+   <button class="btn perigo" onclick="comecarZero()">Apagar tudo e começar do zero</button></div></div>`}
   <p class="muted" style="text-align:center">CRM do Vendedor · Tá Conferido<span class="tcp-pro">Pro</span><span class="tcp-check" aria-hidden="true">✓</span> — Sistema não precisa ser complicado. Precisa ser eficiente.</p>`;
 }
 
@@ -432,6 +447,115 @@ async function usarCodigo(){const reg=JSON.parse(localStorage.getItem(CHAVE_SENH
   if(!nova||nova.length<4)return;
   await definirSenha(nova);document.getElementById("lock").style.display="none";render()}
 
+/* ---------- Analisar IA PRO de modelo (só demonstração individual) ---------- */
+let iaFoco="agora", iaPergunta="", iaAnalisou=false, iaFeitos=new Set(), iaFeitosInfo={}, iaAcoes=[];
+const iaNorm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function iaRespostaPergunta(){
+  const q=iaNorm(iaPergunta); if(!q.trim())return "";
+  const lead=dados.leads.find(l=>q.includes(iaNorm(l.nome))||q.includes(iaNorm(l.nome.split(" ")[0])));
+  if(lead)return `${lead.nome} está em ${ETAPAS.find(e=>e[0]===lead.etapa)[1]}, crédito de ${brl(lead.valor)}. Próxima ação: ${lead.acao||"definir retorno"}${lead.retorno?" em "+dataBR(lead.retorno):""}. ${lead.obs||""}`.trim();
+  const venda=dados.vendas.find(v=>q.includes(iaNorm(v.cliente))||q.includes(iaNorm(v.cliente.split(" ")[0])));
+  if(venda)return `${venda.cliente}: crédito de ${brl(venda.credito)}, comissão total de ${brl(comissaoTotal(venda))}, já recebido ${brl(recebido(venda))} e a receber ${brl(comissaoTotal(venda)-recebido(venda))}. Assembleia em ${dataBR(venda.pos.assembleia)}.`;
+  if(/comiss|meta|receb/.test(q)){
+    const parcelas=dados.vendas.flatMap(v=>v.parcelas);
+    return `No modelo, a comissão prevista é ${brl(parcelas.filter(p=>p.recebido==null).reduce((s,p)=>s+p.valor,0))} a receber e ${brl(parcelas.filter(p=>p.recebido!=null).reduce((s,p)=>s+p.recebido,0))} já recebido. A meta de comissão é ${brl(dados.metas.comissao)}.`;
+  }
+  if(/retorn|atras|hoje|prioridade|fazer/.test(q)){
+    const t=tarefas().slice(0,3);
+    return t.length?`Comece por: ${t.map(x=>x.titulo).join("; ")}.`:"Não há pendência vencida ou para hoje nos dados de exemplo.";
+  }
+  if(/assembleia/.test(q)){
+    const v=dados.vendas.filter(x=>x.pos.assembleia).sort((a,b)=>a.pos.assembleia<b.pos.assembleia?-1:1)[0];
+    return v?`A próxima assembleia do modelo é de ${v.cliente}, dia ${dataBR(v.pos.assembleia)}, grupo ${v.grupo||"—"}.`:"Não há assembleia cadastrada no modelo.";
+  }
+  if(/data|dia e hoje|que dia/.test(q))return `Hoje é ${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}.`;
+  return "Nesta demonstração, respondo com os dados de exemplo da sua carteira. No plano individual pago, a Analisar IA PRO responde também sobre consórcio, mercado, taxas com fonte e data, rotas, textos, contas e curiosidades — sem inventar dado da sua carteira.";
+}
+function iaMontarAcoes(){
+  iaAcoes=[];
+  tarefas().slice().sort((a,b)=>({retorno:0,atraso:1,parcela:2,semcontato:3,assembleia:4}[a.tipo]-{retorno:0,atraso:1,parcela:2,semcontato:3,assembleia:4}[b.tipo])).slice(0,4).forEach(t=>{
+    if(t.tipo==="retorno")iaAcoes.push({id:"retorno-"+t.lead.id,texto:`${t.titulo} — ${t.det}`,botao:"Executar (modelo)",feito:"Retorno remarcado para amanhã no modelo.",executar:()=>{t.lead.retorno=somaDias(hoje(),1);salvar()}});
+    else if(t.tipo==="parcela")iaAcoes.push({id:"parcela-"+t.venda.id+"-"+t.parcela.n,texto:`${t.titulo} — ${t.det}`,botao:"Abrir vendas",feito:"Vendas aberta para você conferir. Nada foi marcado como recebido.",executar:()=>{fecharIA();ir("vendas")}});
+    else if(t.tipo==="assembleia"||t.tipo==="semcontato")iaAcoes.push({id:t.tipo+"-"+t.venda.id,texto:`${t.titulo} — ${t.det}`,botao:"Executar (modelo)",feito:"Contato registrado no modelo.",executar:()=>{t.venda.pos.ultimoContato=hoje();t.venda.pos.contatos.push({data:hoje()});salvar()}});
+    else if(t.tipo==="atraso")iaAcoes.push({id:"atraso-"+t.venda.id,texto:`${t.titulo} — ${t.det}`,botao:"WhatsApp pronto",feito:"WhatsApp aberto para você conferir e enviar um a um.",executar:()=>{const l=linkWhats(t.venda.tel,msgVenda(t.venda,"atraso"));if(l)window.open(l,"_blank","noopener")}});
+  });
+  return iaAcoes;
+}
+function iaResultadoHTML(){
+  if(!iaAnalisou)return "";
+  const t=tarefas(), ativos=dados.leads.filter(l=>!["fechado","perdido"].includes(l.etapa));
+  const parcelas=dados.vendas.flatMap(v=>v.parcelas);
+  const aReceber=parcelas.filter(p=>p.recebido==null).reduce((s,p)=>s+p.valor,0);
+  const resposta=iaRespostaPergunta();
+  const acoes=iaMontarAcoes();
+  const primeiroRetorno=dados.leads.find(l=>l.retorno&&l.retorno<=hoje()&&!["fechado","perdido"].includes(l.etapa));
+  const textoFinal=primeiroRetorno?msgLead(primeiroRetorno):"";
+  const focoComissao=iaFoco==="comissao", focoRetornos=iaFoco==="retornos", focoClientes=iaFoco==="clientes";
+  return `<div class="tcp-ia-resultado">
+    <div class="tcp-ia-exemplo"><strong>Demonstração</strong> — somente com informações do modelo. No plano individual pago, a Analisar IA PRO analisa sua carteira real e executa com a sua autorização.</div>
+    ${resposta?`<div class="tcp-ia-cards"><div class="tcp-ia-card pergunta-pro"><h4>Resposta</h4><p class="tcp-ia-resposta">${esc(resposta)}</p></div></div>`:""}
+    <div class="tcp-ia-cards">
+      <div class="tcp-ia-card destaque"><h4>Resumo do modelo</h4><p>${ativos.length} leads ativos, ${t.length} alertas e ${brl(aReceber)} de comissão a receber. ${acoes[0]?"A prioridade agora é: "+esc(acoes[0].texto)+".":"Nada vencido agora."}</p></div>
+      ${!focoComissao?`<div class="tcp-ia-card acao"><h4>${focoClientes?"Clientes para mexer":"O que fazer agora"}</h4>
+        ${acoes.length||Object.keys(iaFeitosInfo).length?`<ul class="tcp-ia-acoes">${Object.values(iaFeitosInfo).map(a=>`<li><span class="tcp-ia-acao-texto">${esc(a.texto)}</span><button class="tcp-ia-executar feito" disabled>✓ Feito</button><span class="tcp-ia-acao-feito">✓ ${esc(a.feito)}</span></li>`).join("")}${acoes.filter(a=>!iaFeitos.has(a.id)).map(a=>{const i=iaAcoes.indexOf(a);return `<li><span class="tcp-ia-acao-texto">${esc(a.texto)}</span><button class="tcp-ia-executar ${iaFeitos.has(a.id)?"feito":""}" ${iaFeitos.has(a.id)?"disabled":""} onclick="executarIA(${i})">${iaFeitos.has(a.id)?"✓ Feito":esc(a.botao)}</button>${iaFeitos.has(a.id)?`<span class="tcp-ia-acao-feito">✓ ${esc(a.feito)}</span>`:""}</li>`}).join("")}</ul>`:"<p>Nenhuma pendência no modelo agora.</p>"}
+        <p class="tcp-ia-acoes-nota">Executar age só nesta demonstração. A IA nunca envia mensagem sozinha, nunca apaga e nunca marca comissão como recebida.</p></div>`:""}
+      ${!focoRetornos?`<div class="tcp-ia-card"><h4>Comissão e meta</h4><p>Meta de crédito ${brl(dados.metas.credito)}, ${dados.metas.cotas} cotas e ${brl(dados.metas.comissao)} de comissão. A receber no modelo: <strong>${brl(aReceber)}</strong>.</p></div>`:""}
+      ${textoFinal&&!focoComissao?`<div class="tcp-ia-card"><h4>Texto pronto para ${esc(primeiroRetorno.nome)}</h4><p>${esc(textoFinal)}</p><div class="tcp-ia-texto-botoes"><button class="tcp-ia-copiar" onclick="copiarTextoIA()">Copiar texto</button>${btnWhats(primeiroRetorno.tel,textoFinal,"Abrir WhatsApp").replace('class="btn whats"','class="tcp-ia-whatsapp"')}</div><p class="tcp-ia-texto-nota">Você confere e envia um a um. Nada é enviado sozinho.</p></div>`:""}
+    </div>
+    <span class="tcp-ia-selo">Demonstração — somente com informações do modelo</span>
+  </div>`;
+}
+function abrirIA(){
+  fecharIA();
+  const fundo=document.createElement("div"); fundo.className="tcp-ia-fundo"; fundo.id="iaDemoFundo";
+  fundo.innerHTML=`<div class="tcp-ia-painel" role="dialog" aria-modal="true" aria-label="Analisar IA PRO de demonstração">
+    <div class="tcp-ia-cabecalho"><div class="tcp-ia-marca"><span class="tcp-ia-icone">✦</span><div><h3>Analisar IA PRO</h3><span class="tcp-ia-assinatura">${esc(MODELO_DEMO)} · Tá Conferido<span class="tcp-ia-pro">Pro</span><span class="tcp-ia-check">✓</span></span></div></div><button class="tcp-ia-fechar" onclick="fecharIA()">Fechar</button></div>
+    <p class="tcp-ia-intro">Veja como a IA organiza sua carteira, aponta a prioridade e prepara a ação para você aprovar.</p>
+    <p class="tcp-ia-planos">No plano individual pago, a <strong>Analisar IA PRO completa já vem incluída</strong>, com login próprio e dados na nuvem.</p>
+    <div class="tcp-ia-focos" role="group" aria-label="Foco da análise">
+      ${[["agora","O que fazer agora"],["retornos","Retornos"],["comissao","Comissão e meta"],["clientes","Clientes"]].map(([v,n])=>`<button class="tcp-ia-foco ${iaFoco===v?"ativo":""}" onclick="iaFoco='${v}';abrirIA()">${n}</button>`).join("")}
+    </div>
+    <div class="tcp-ia-pergunta"><label class="tcp-ia-label" for="iaPergunta">Pergunte qualquer coisa (opcional)</label>
+    <input id="iaPergunta" type="text" value="${esc(iaPergunta)}" placeholder="Ex.: quem devo retornar primeiro? Quanto tenho a receber?">
+    <p class="tcp-ia-pergunta-dica">Na demonstração, a resposta usa os dados de exemplo. No plano pago, ela responde também consórcio, mercado, taxa, rota, texto e curiosidade.</p></div>
+    <div class="tcp-ia-botoes"><button class="tcp-ia-analisar" onclick="analisarIA()"><span class="tcp-ia-spark">✦</span> Analisar IA PRO</button></div>
+    <div id="iaResultado">${iaResultadoHTML()}</div>
+  </div>`;
+  fundo.addEventListener("click",e=>{if(e.target===fundo)fecharIA()});
+  document.body.appendChild(fundo);
+  const inp=document.getElementById("iaPergunta");
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter")analisarIA()});
+}
+function fecharIA(){document.getElementById("iaDemoFundo")?.remove()}
+function analisarIA(){
+  iaPergunta=document.getElementById("iaPergunta")?.value||iaPergunta;
+  iaAnalisou=true;
+  document.getElementById("iaResultado").innerHTML=iaResultadoHTML();
+  document.getElementById("iaResultado").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function executarIA(i){
+  const a=iaAcoes[i]; if(!a||iaFeitos.has(a.id))return;
+  a.executar(); iaFeitos.add(a.id); iaFeitosInfo[a.id]={texto:a.texto,feito:a.feito};
+  const el=document.getElementById("iaResultado"); if(el)el.innerHTML=iaResultadoHTML();
+  atualizarBotaoIA();
+}
+async function copiarTextoIA(){
+  const l=dados.leads.find(x=>x.retorno&&x.retorno<=hoje()&&!["fechado","perdido"].includes(x.etapa));
+  if(!l)return;
+  try{await navigator.clipboard.writeText(msgLead(l));toast("Texto copiado ✓")}catch(e){toast("Não consegui copiar neste aparelho.")}
+}
+function atualizarBotaoIA(){
+  if(!DEMONSTRACAO)return;
+  let b=document.getElementById("iaDemoBotao");
+  if(!b){
+    b=document.createElement("button"); b.id="iaDemoBotao"; b.className="tcp-ia-botao"; b.type="button";
+    b.setAttribute("aria-label","Abrir Analisar IA PRO de demonstração");
+    b.onclick=abrirIA; document.body.appendChild(b);
+  }
+  const n=tarefas().length;
+  b.innerHTML=`<span class="tcp-ia-spark">✦</span> Analisar IA PRO${n?`<span class="tcp-ia-badge">${n}</span>`:""}`;
+}
+
 /* ---------- render ---------- */
 const ABAS=[["painel","🏠","Painel"],["leads","🎯","Leads"],["vendas","💰","Vendas"],["tarefas","🔔","Tarefas"],["ajustes","⚙️","Ajustes"]];
 function render(manterFoco){
@@ -440,8 +564,14 @@ function render(manterFoco){
   document.getElementById("app").innerHTML=tela();
   if(manterFoco){const inp=document.querySelector("main input");if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}}
 }
+if(DEMONSTRACAO){
+  document.title=MODELO_DEMO+" — Demonstração";
+  document.getElementById("tituloApp").textContent=MODELO_DEMO;
+  document.getElementById("subtituloApp").innerHTML='Tá Conferido<span class="tcp-pro">Pro</span><span class="tcp-check" aria-hidden="true">✓</span> · demonstração';
+}
 render();
-if(localStorage.getItem(CHAVE_SENHA))document.getElementById("lock").style.display="grid";
+atualizarBotaoIA();
+if(!DEMONSTRACAO&&localStorage.getItem(CHAVE_SENHA))document.getElementById("lock").style.display="grid";
 else if(primeiroAcesso)document.getElementById("boasVindas").style.display="grid";
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
