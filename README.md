@@ -62,3 +62,10 @@ Commit sugerido: `CRM do Vendedor ferramenta gratuita`
 - **Tentativa e promessa**: última tentativa e promessa (data + o que prometeu) no lead e promessa de pagamento na venda. Com promessa marcada, o item sai da fila até a data; vencida, volta no topo. Promessa não marca nada como pago.
 - **Aviso de backup atrasado** na fila (ferramenta gratuita com dados reais; nunca exportou ou último há mais de 7 dias). Exportar marca a data do último backup. Demonstração não tem backup nem IA na ferramenta gratuita — Analisar IA PRO de modelo continua só na demonstração individual.
 - Cache `crm-vendedor-v9-fila-hoje`; marcador oculto `crm-vendedor-v9-fila-hoje` no HTML. Nenhum arquivo para deletar.
+
+## Correção auditoria 2026-12-24 — demonstrações por público (v10, local, não publicada)
+- **Especialista em consórcio** (`?demonstracao=1&modelo=especialista`, nunca "vendedor de consórcio"): dados de exemplo com linguagem de carta — carta pretendida, simulação da carta, grupo/cota, assembleia, metas de cartas; mensagens prontas e IA de modelo falam de carta/assembleia.
+- **Vendedor autônomo** (`?demonstracao=1&modelo=autonomo`): dados de exemplo próprios e genéricos — produto/serviço, proposta (etapa "Proposta", não "Simulação"), retorno, entrega/próximo contato, venda e comissão (modelos 10%, 5%+5%, recorrente 3×8%); nenhum termo de consórcio (sem carta, assembleia, cota, grupo, administradora ou crédito) nas telas, formulários, mensagens prontas, fila Hoje e IA de modelo.
+- Banner de demonstração permanente em todas as abas; sem login/senha; dados só em memória (não lê nem altera dados reais nem a senha da ferramenta gratuita).
+- Ferramenta gratuita sem `demonstracao=1` continua igual: consórcio, senha opcional do aparelho e **sem IA**.
+- Cache `crm-vendedor-v10-demos-por-publico`; marcador oculto igual no HTML. Nenhum arquivo para deletar. Clone `crm-vendedor-taconferidopro`, link não muda.

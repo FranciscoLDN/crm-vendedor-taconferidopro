@@ -6,7 +6,7 @@
 <title>CRM do Vendedor — Tá ConferidoPro</title>
 <meta name="description" content="Ferramenta gratuita para vendedor de consórcio: leads, funil, vendas, pós-venda, comissões e metas. Dados só no seu aparelho.">
 <meta name="theme-color" content="#0a2540">
-<meta name="versao" content="crm-vendedor-v9-fila-hoje">
+<meta name="versao" content="crm-vendedor-v10-demos-por-publico">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="assistente-ia-demo.css">
@@ -105,12 +105,45 @@ h2{font-size:19px;margin:18px 0 10px}
 const CHAVE="crm-vendedor-v1", CHAVE_SENHA="crm-vendedor-senha-v1", CHAVE_BOAS="crm-vendedor-boas-vindas-v1";
 const PARAMS=new URLSearchParams(location.search);
 const DEMONSTRACAO=PARAMS.get("demonstracao")==="1";
-const MODELO_DEMO=PARAMS.get("modelo")==="especialista"?"ContemplaPro Especialista":"CRM do Vendedor Autônomo";
+const TIPO_DEMO=PARAMS.get("modelo")==="especialista"?"especialista":"autonomo";
+const MODELO_DEMO=TIPO_DEMO==="especialista"?"ContemplaPro Especialista":"CRM do Vendedor Autônomo";
+const AUT=DEMONSTRACAO&&TIPO_DEMO==="autonomo";   /* demonstracao do vendedor autonomo: sem consorcio */
+const ESP=DEMONSTRACAO&&TIPO_DEMO==="especialista"; /* demonstracao do especialista em consorcio */
+/* Vocabulario por publico. Ferramenta gratuita (sem demonstracao) mantem os textos atuais. */
+const L=AUT?{
+  valorLead:"Valor da proposta (R$)",modLabel:"O que ele quer",acaoPlaceholder:"Ex.: enviar a proposta",
+  admLabel:"Produto ou serviço vendido",creditoLabel:"Valor da venda (R$)",posLabel:"Entrega / próximo contato",
+  whatsPos:"WhatsApp entrega",metaCredito:"Vendas no mês (R$)",metaCotas:"Nº de vendas",
+  painelMetaCredito:"Valor vendido",painelMetaCotas:"Vendas fechadas",
+  msgPos:"Entrega / contato",msgAtraso:"Pagamento em atraso",
+  statusNome:{ativa:"em dia",atrasada:"pagamento atrasado",contemplada:"entregue",cancelada:"cancelada"},
+  percNota:"As parcelas de comissão são geradas a partir do valor da venda, uma por mês, previstas 5 dias após cada mês da venda.",
+  salvarVendaErro:"Informe cliente e valor da venda.",iaValorLead:"proposta de",iaValorVenda:"venda de"}
+:ESP?{
+  valorLead:"Carta pretendida (R$)",modLabel:"Modalidade",acaoPlaceholder:"Ex.: enviar simulação da carta",
+  admLabel:"Administradora",creditoLabel:"Carta (R$)",posLabel:"Próxima assembleia",
+  whatsPos:"WhatsApp assembleia",metaCredito:"Crédito vendido (R$)",metaCotas:"Cartas",
+  painelMetaCredito:"Crédito vendido",painelMetaCotas:"Cartas vendidas",
+  msgPos:"Assembleia",msgAtraso:"Atraso",
+  statusNome:{ativa:"ativa",atrasada:"atrasada",contemplada:"contemplada",cancelada:"cancelada"},
+  percNota:"As parcelas de comissão são geradas a partir da carta, uma por mês, previstas 5 dias após cada mês da venda.",
+  salvarVendaErro:"Informe cliente e valor da carta.",iaValorLead:"carta de",iaValorVenda:"carta de"}
+:{
+  valorLead:"Crédito pretendido (R$)",modLabel:"Modalidade",acaoPlaceholder:"Ex.: enviar simulação",
+  admLabel:"Administradora",creditoLabel:"Crédito (R$)",posLabel:"Próxima assembleia",
+  whatsPos:"WhatsApp assembleia",metaCredito:"Crédito (R$)",metaCotas:"Cotas",
+  painelMetaCredito:"Crédito vendido",painelMetaCotas:"Cotas vendidas",
+  msgPos:"Assembleia",msgAtraso:"Atraso",
+  statusNome:{ativa:"ativa",atrasada:"atrasada",contemplada:"contemplada",cancelada:"cancelada"},
+  percNota:"As parcelas de comissão são geradas a partir do crédito, uma por mês, previstas 5 dias após cada mês da venda.",
+  salvarVendaErro:"Informe cliente e crédito.",iaValorLead:"crédito de",iaValorVenda:"crédito de"};
 const primeiroAcesso=!DEMONSTRACAO&&!localStorage.getItem(CHAVE)&&!localStorage.getItem(CHAVE_BOAS);
-const ETAPAS=[["novo","Novo"],["qualificacao","Qualificação"],["simulacao","Simulação"],["negociacao","Negociação"],["fechado","Fechado"],["perdido","Perdido"]];
-const MODS={auto:"Automóvel",imovel:"Imóvel",moto:"Moto",pesado:"Pesado",servico:"Serviço"};
+const ETAPAS=[["novo","Novo"],["qualificacao","Qualificação"],["simulacao",AUT?"Proposta":"Simulação"],["negociacao","Negociação"],["fechado","Fechado"],["perdido","Perdido"]];
+const MODS=AUT?{produto:"Produto",servico:"Serviço",assinatura:"Assinatura/plano",sobmedida:"Sob medida",outro:"Outro"}
+  :{auto:"Automóvel",imovel:"Imóvel",moto:"Moto",pesado:"Pesado",servico:"Serviço"};
 const ORIGENS={indicacao:"Indicação",instagram:"Instagram",facebook:"Facebook",whatsapp:"WhatsApp",anuncio:"Anúncio",outro:"Outro"};
-const MODELOS={carro2:{nome:"Carro — 2 parcelas",p:[1.5,1.5]},imovelParcelinha:{nome:"Imóvel — parcelinha",p:[0.6,0.6,0.6,0.6,0.6]},imovelSelect:{nome:"Imóvel Select",p:[1,1,1]},personalizado:{nome:"Personalizado",p:[2]}};
+const MODELOS=AUT?{vendaDireta:{nome:"Venda direta — 1 parcela",p:[10]},vendaParcelada:{nome:"Venda parcelada — 2 parcelas",p:[5,5]},recorrente:{nome:"Recorrente — 3 parcelas",p:[8,8,8]},personalizado:{nome:"Personalizado",p:[10]}}
+  :{carro2:{nome:"Carro — 2 parcelas",p:[1.5,1.5]},imovelParcelinha:{nome:"Imóvel — parcelinha",p:[0.6,0.6,0.6,0.6,0.6]},imovelSelect:{nome:"Imóvel Select",p:[1,1,1]},personalizado:{nome:"Personalizado",p:[2]}};
 const MSG_PADRAO={
  novo:"Olá {nome}! Vi seu interesse em consórcio de {valor}. Posso te mostrar como fica a parcela?",
  qualificacao:"Olá {nome}, para montar a melhor proposta: você pensa em usar o crédito em quanto tempo?",
@@ -120,6 +153,24 @@ const MSG_PADRAO={
  retorno:"Olá {nome}, tudo bem? Passando para retomarmos a conversa sobre o consórcio de {valor}.",
  assembleia:"Olá {nome}, lembrando que a assembleia do seu grupo é dia {data}. Boa sorte!",
  atraso:"Olá {nome}, notei que o boleto deste mês ainda está em aberto. Precisa de ajuda para regularizar?"};
+const MSG_ESP={
+ novo:"Olá {nome}! Vi seu interesse na carta de {valor}. Posso te mostrar como fica a parcela?",
+ qualificacao:"Olá {nome}, para montar a melhor proposta: você pensa em usar a carta em quanto tempo?",
+ simulacao:"Olá {nome}, preparei a simulação da carta de {valor}. Posso te enviar agora?",
+ negociacao:"Olá {nome}, ficou alguma dúvida da proposta? Consigo ajustar o plano para caber no seu bolso.",
+ fechado:"Olá {nome}, parabéns pela carta! Qualquer dúvida sobre o seu grupo e a assembleia, me chama aqui.",
+ retorno:"Olá {nome}, tudo bem? Passando para retomarmos a conversa sobre a carta de {valor}.",
+ assembleia:"Olá {nome}, lembrando que a assembleia do seu grupo é dia {data}. Boa sorte!",
+ atraso:"Olá {nome}, notei que o boleto deste mês ainda está em aberto. Precisa de ajuda para regularizar?"};
+const MSG_AUT={
+ novo:"Olá {nome}! Vi seu interesse. Posso te mostrar como funciona e o valor certinho?",
+ qualificacao:"Olá {nome}, para montar a melhor proposta: o que você mais precisa hoje?",
+ simulacao:"Olá {nome}, preparei sua proposta de {valor}. Posso te enviar agora?",
+ negociacao:"Olá {nome}, ficou alguma dúvida da proposta? Consigo ajustar as condições para caber no seu bolso.",
+ fechado:"Olá {nome}, obrigado pela confiança! Qualquer dúvida, me chama aqui.",
+ retorno:"Olá {nome}, tudo bem? Passando para retomarmos a conversa sobre a proposta de {valor}.",
+ assembleia:"Olá {nome}, passando para confirmar: sua entrega está marcada para {data}. Qualquer coisa, me chama aqui!",
+ atraso:"Olá {nome}, notei que o pagamento deste mês ainda está em aberto. Precisa de ajuda para regularizar?"};
 const hoje=()=>new Date().toLocaleDateString("en-CA");
 const somaDias=(iso,n)=>{const d=new Date(iso+"T12:00");d.setDate(d.getDate()+n);return d.toLocaleDateString("en-CA")};
 const somaMeses=(iso,n)=>{const d=new Date(iso+"T12:00");d.setMonth(d.getMonth()+n);return d.toLocaleDateString("en-CA")};
@@ -132,6 +183,7 @@ function linkWhats(tel,msg){let d=String(tel||"").replace(/\D/g,"");if(d.length<
 function montar(modelo,vars){return String(modelo||"").replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"")}
 
 function exemplo(){
+  if(AUT)return exemploAutonomo();
   const h=hoje();
   const mkVenda=(cliente,tel,adm,credito,grupo,cota,diasAtras,modelo,status,recebidas,assembleia,ultimo,promessaData,promessaTexto)=>{
     const p=MODELOS[modelo].p, data=somaDias(h,-diasAtras);
@@ -139,7 +191,7 @@ function exemplo(){
       parcelas:p.map((pc,i)=>({n:i+1,prevista:somaDias(somaMeses(data,i),5),valor:+(credito*pc/100).toFixed(2),
         recebido:i<recebidas?+(credito*pc/100).toFixed(2):null,dataRecebido:i<recebidas?somaDias(somaMeses(data,i),6):""})),
       pos:{assembleia,ultimoContato:ultimo,contatos:[],promessaData:promessaData||"",promessaTexto:promessaTexto||""}}};
-  return {exemplo:true,adiados:{},ultimoBackup:"",
+  const base={exemplo:true,adiados:{},ultimoBackup:"",
     metas:{credito:300000,cotas:4,comissao:6000}, mensagens:{...MSG_PADRAO},
     leads:[
       {id:id(),nome:"Marcos Silva",tel:"11987650001",valor:80000,mod:"auto",etapa:"novo",origem:"instagram",retorno:h,acao:"Primeiro contato",obs:"Quer trocar de carro este ano.",criado:somaDias(h,-1)},
@@ -151,6 +203,40 @@ function exemplo(){
       mkVenda("Ana Beatriz Souza","11987650006","Administradora Exemplo",100000,"4521","128",40,"carro2","ativa",1,somaDias(h,6),somaDias(h,-10)),
       mkVenda("Paulo Ferreira","11987650007","Administradora Exemplo",400000,"780","45",75,"imovelParcelinha","ativa",2,somaDias(h,-3),somaDias(h,-45)),
       mkVenda("Luciana Costa","11987650008","Outra Administradora",70000,"2210","87",10,"carro2","atrasada",0,somaDias(h,12),somaDias(h,-4),somaDias(h,-1),"Prometeu pagar o boleto") ]};
+  if(ESP){ /* demonstracao do especialista: mesmos registros, linguagem de carta/assembleia */
+    base.mensagens={...MSG_ESP};
+    base.leads[0].obs="Quer a carta de automóvel para trocar de carro este ano.";
+    base.leads[1].acao="Enviar simulação da carta";
+    base.leads[1].obs="Indicada pela Ana. Quer carta de imóvel para sair do aluguel.";
+    base.leads[2].obs="Achou a parcela alta, oferecer carta menor.";
+    base.leads[3].obs="Primeira carta, de moto.";
+    base.leads[4].obs="Fechou a carta com outra administradora.";
+  }
+  return base;
+}
+/* Demonstracao do vendedor autonomo: produto/servico, proposta, retorno e comissao.
+   Reusa os mesmos campos internos (valor=proposta, credito=valor da venda,
+   adm=produto/servico, assembleia=entrega/proximo contato) sem termo de consorcio. */
+function exemploAutonomo(){
+  const h=hoje();
+  const mkVenda=(cliente,tel,produto,valor,diasAtras,modelo,status,recebidas,entrega,ultimo,promessaData,promessaTexto)=>{
+    const p=MODELOS[modelo].p, data=somaDias(h,-diasAtras);
+    return {id:id(),cliente,tel,adm:produto,credito:valor,grupo:"",cota:"",data,status,modelo,
+      parcelas:p.map((pc,i)=>({n:i+1,prevista:somaDias(somaMeses(data,i),5),valor:+(valor*pc/100).toFixed(2),
+        recebido:i<recebidas?+(valor*pc/100).toFixed(2):null,dataRecebido:i<recebidas?somaDias(somaMeses(data,i),6):""})),
+      pos:{assembleia:entrega,ultimoContato:ultimo,contatos:[],promessaData:promessaData||"",promessaTexto:promessaTexto||""}}};
+  return {exemplo:true,adiados:{},ultimoBackup:"",
+    metas:{credito:40000,cotas:10,comissao:4000}, mensagens:{...MSG_AUT},
+    leads:[
+      {id:id(),nome:"José Almeida",tel:"11987651001",valor:2400,mod:"produto",etapa:"novo",origem:"indicacao",retorno:h,acao:"Primeiro contato",obs:"Padaria Bom Pão — quer renovar o estoque de embalagens.",criado:somaDias(h,-1)},
+      {id:id(),nome:"Maria Clara Santos",tel:"11987651002",valor:1800,mod:"servico",etapa:"simulacao",origem:"instagram",retorno:somaDias(h,-2),acao:"Enviar a proposta",obs:"Pediu orçamento de manutenção mensal.",criado:somaDias(h,-6),ultimaTentativa:somaDias(h,-3),promessaData:"",promessaTexto:""},
+      {id:id(),nome:"Carlos Eduardo Rocha",tel:"11987651003",valor:5200,mod:"produto",etapa:"negociacao",origem:"whatsapp",retorno:somaDias(h,1),acao:"Fechar a proposta",obs:"Achou o valor alto; oferecer parcelado.",criado:somaDias(h,-12)},
+      {id:id(),nome:"Ana Paula Ferreira",tel:"11987651004",valor:950,mod:"assinatura",etapa:"qualificacao",origem:"facebook",retorno:somaDias(h,2),acao:"Entender a necessidade",obs:"",criado:somaDias(h,-3)},
+      {id:id(),nome:"Ricardo Tavares",tel:"11987651005",valor:7600,mod:"produto",etapa:"perdido",origem:"anuncio",retorno:"",acao:"",obs:"Comprou com outro fornecedor.",criado:somaDias(h,-30)}],
+    vendas:[
+      mkVenda("Cida Ramos (Mercado Central)","11987651006","Kit de prateleiras e expositores",8900,20,"vendaParcelada","ativa",1,somaDias(h,4),somaDias(h,-6)),
+      mkVenda("Renato Souza (Oficina do Renato)","11987651007","Plano de manutenção mensal",3600,70,"recorrente","ativa",2,somaDias(h,20),somaDias(h,-40)),
+      mkVenda("Fernanda Melo","11987651008","Equipamento de cozinha industrial",12500,12,"vendaDireta","atrasada",0,somaDias(h,9),somaDias(h,-3),somaDias(h,-1),"Prometeu pagar a entrada") ]};
 }
 function vazio(){return {exemplo:false,adiados:{},ultimoBackup:"",metas:{credito:0,cotas:0,comissao:0},mensagens:{...MSG_PADRAO},leads:[],vendas:[]}}
 let dados;
@@ -189,17 +275,17 @@ function tarefas(){
     const promessaVencida=v.status==="atrasada"&&v.pos.promessaData&&v.pos.promessaData<=h;
     if(promessaVencida)
       t.push({chave:"promessa-venda-"+v.id+"-"+v.pos.promessaData,tipo:"promessa",prioridade:0,data:v.pos.promessaData,valor:v.credito||0,
-        titulo:"Promessa de pagamento vencida: "+v.cliente,det:(v.pos.promessaTexto||"Prometeu pagar o boleto")+" · prometido para "+dataBR(v.pos.promessaData),
+        titulo:"Promessa de pagamento vencida: "+v.cliente,det:(v.pos.promessaTexto||(AUT?"Prometeu pagar":"Prometeu pagar o boleto"))+" · prometido para "+dataBR(v.pos.promessaData),
         aprovar:"registrar a tentativa de hoje e limpar a promessa (nada é marcado como pago)",venda:v});
     else if(v.status==="atrasada"&&!v.pos.promessaData)
       t.push({chave:"atraso-"+v.id,tipo:"atraso",prioridade:1,data:h,valor:v.credito||0,
-        titulo:"Cliente em atraso: "+v.cliente,det:"Falar sobre o boleto em aberto",
+        titulo:"Cliente em atraso: "+v.cliente,det:AUT?"Falar sobre o pagamento em aberto":"Falar sobre o boleto em aberto",
         aprovar:"registrar a tentativa de hoje e lembrar de novo amanhã (o WhatsApp você abre e envia um a um)",venda:v});
     v.parcelas.filter(p=>p.recebido==null&&p.prevista<h).forEach(p=>t.push({chave:"parcela-"+v.id+"-"+p.n,tipo:"parcela",prioridade:4,data:p.prevista,valor:p.valor,
       titulo:"Comissão a conferir: "+v.cliente,det:"Parcela "+p.n+" de "+brl(p.valor)+" prevista em "+dataBR(p.prevista),
       aprovar:"conferir o recebimento com o valor preparado — você confirma ou corrige o valor",venda:v,parcela:p}));
     if(v.pos.assembleia&&v.pos.assembleia>=h&&v.pos.assembleia<=somaDias(h,7))t.push({chave:"assembleia-"+v.id+"-"+v.pos.assembleia,tipo:"assembleia",prioridade:5,data:v.pos.assembleia,valor:v.credito||0,
-      titulo:"Assembleia chegando: "+v.cliente,det:"Dia "+dataBR(v.pos.assembleia)+" · grupo "+(v.grupo||"—"),
+      titulo:(AUT?"Entrega chegando: ":"Assembleia chegando: ")+v.cliente,det:"Dia "+dataBR(v.pos.assembleia)+(AUT?" · "+(v.adm||""):" · grupo "+(v.grupo||"—")),
       aprovar:"registrar que você já avisou o cliente hoje",venda:v});
     if(v.pos.ultimoContato&&v.pos.ultimoContato<somaDias(h,-30))t.push({chave:"semcontato-"+v.id+"-"+v.pos.ultimoContato,tipo:"semcontato",prioridade:6,data:v.pos.ultimoContato,valor:v.credito||0,
       titulo:"Sem contato há 30+ dias: "+v.cliente,det:"Último contato em "+dataBR(v.pos.ultimoContato),
@@ -262,7 +348,7 @@ function btnWhats(tel,msg,rotulo){const l=linkWhats(tel,msg);return l?`<a class=
 
 /* ---------- telas ---------- */
 function avisoHTML(){
-  if(DEMONSTRACAO)return `<div class="aviso"><b>Demonstração — ${MODELO_DEMO}.</b> Dados de exemplo, sem login e sem senha. Pode testar à vontade: nada fica salvo. O plano individual está em preparação, com login próprio, dados na nuvem e Analisar IA PRO.</div>`;
+  if(DEMONSTRACAO)return `<div class="aviso"><b>Demonstração — ${MODELO_DEMO}.</b> ${AUT?"Modelo para vendedor autônomo: proposta, retorno e comissão.":"Modelo para especialista em consórcio: carta, assembleia e comissão."} Dados de exemplo, sem login e sem senha. Pode testar à vontade: nada fica salvo. O plano individual está em preparação, com login próprio, dados na nuvem e Analisar IA PRO.</div>`;
   return `<div class="aviso"><b>Grátis, sem cadastro.</b> Seus dados ficam só neste aparelho — antes de trocar de celular ou computador, faça o backup em <b>Ajustes</b>. ${localStorage.getItem(CHAVE_SENHA)?"Guarde seu código de recuperação de senha.":"Você pode proteger com senha em Ajustes e guardar o código de recuperação."}${dados.exemplo?"<br><b>Dados de exemplo</b> para você testar — apague em Ajustes quando começar de verdade.":""}</div>`;
 }
 function telaPainel(){
@@ -289,8 +375,8 @@ function telaPainel(){
     <div class="kpi ${t.length?"alerta":""}"><b>${t.length}</b><span>na fila de hoje</span></div>
   </div>
   <div class="card"><h3>Metas do mês</h3>
-    ${meta("Crédito vendido",creditoMes,dados.metas.credito,brl)||'<p class="muted">Defina suas metas em Ajustes.</p>'}
-    ${meta("Cotas vendidas",vendasMes.length,dados.metas.cotas,v=>v)}
+    ${meta(L.painelMetaCredito,creditoMes,dados.metas.credito,brl)||'<p class="muted">Defina suas metas em Ajustes.</p>'}
+    ${meta(L.painelMetaCotas,vendasMes.length,dados.metas.cotas,v=>v)}
     ${meta("Comissão prevista",comMes,dados.metas.comissao,brl)}
   </div>
   <div class="card"><h3>Comissões: resolvido × pendente</h3>
@@ -322,17 +408,17 @@ function telaLeads(){
   </div>`).join(""):'<div class="card vazio">Nenhum lead aqui. Toque em “+ Novo lead”.</div>'}`;
 }
 function formLead(l){
-  l=l||{nome:"",tel:"",valor:"",mod:"auto",etapa:"novo",origem:"outro",retorno:hoje(),acao:"",obs:""};
+  l=l||{nome:"",tel:"",valor:"",mod:AUT?"produto":"auto",etapa:"novo",origem:"outro",retorno:hoje(),acao:"",obs:""};
   return `<div class="card"><h3>${editLead?"Editar lead":"Novo lead"}</h3>
   <div class="form2">
    <div><label>Nome</label><input id="f_nome" value="${esc(l.nome)}"></div>
    <div><label>WhatsApp (com DDD)</label><input id="f_tel" inputmode="tel" value="${esc(l.tel)}"></div>
-   <div><label>Crédito pretendido (R$)</label><input id="f_valor" inputmode="decimal" value="${l.valor||""}"></div>
-   <div><label>Modalidade</label><select id="f_mod">${Object.entries(MODS).map(([k,v])=>`<option value="${k}" ${l.mod===k?"selected":""}>${v}</option>`).join("")}</select></div>
+   <div><label>${L.valorLead}</label><input id="f_valor" inputmode="decimal" value="${l.valor||""}"></div>
+   <div><label>${L.modLabel}</label><select id="f_mod">${Object.entries(MODS).map(([k,v])=>`<option value="${k}" ${l.mod===k?"selected":""}>${v}</option>`).join("")}</select></div>
    <div><label>Etapa</label><select id="f_etapa">${ETAPAS.map(([k,v])=>`<option value="${k}" ${l.etapa===k?"selected":""}>${v}</option>`).join("")}</select></div>
    <div><label>Origem</label><select id="f_origem">${Object.entries(ORIGENS).map(([k,v])=>`<option value="${k}" ${l.origem===k?"selected":""}>${v}</option>`).join("")}</select></div>
    <div><label>Data de retorno</label><input id="f_retorno" type="date" value="${l.retorno||""}"></div>
-   <div><label>Próxima ação</label><input id="f_acao" value="${esc(l.acao)}" placeholder="Ex.: enviar simulação"></div>
+   <div><label>Próxima ação</label><input id="f_acao" value="${esc(l.acao)}" placeholder="${L.acaoPlaceholder}"></div>
    <div><label>Última tentativa de contato</label><input id="f_tentativa" type="date" value="${l.ultimaTentativa||""}"></div>
    <div><label>Promessa — data</label><input id="f_promessa_data" type="date" value="${l.promessaData||""}"></div>
    <div><label>Promessa — o que prometeu</label><input id="f_promessa_texto" value="${esc(l.promessaTexto||"")}" placeholder="Ex.: responde até sexta"></div>
@@ -349,12 +435,12 @@ function telaVendas(){
   ${dados.vendas.length?dados.vendas.map(v=>{
     const tot=comissaoTotal(v),rec=recebido(v);
     return `<div class="card"><div class="row"><div><h3>${esc(v.cliente)}</h3>
-    <span class="muted">${esc(v.adm||"")} · crédito ${brl(v.credito)} · grupo ${esc(v.grupo||"—")} cota ${esc(v.cota||"—")} · ${dataBR(v.data)}</span></div>
-    <span class="sp"></span><span class="tag ${v.status==="atrasada"?"red":v.status==="contemplada"?"green":""}">${v.status}</span></div>
+    <span class="muted">${AUT?esc(v.adm||"")+" · venda de "+brl(v.credito)+" · "+dataBR(v.data):esc(v.adm||"")+" · "+(ESP?"carta":"crédito")+" "+brl(v.credito)+" · grupo "+esc(v.grupo||"—")+" cota "+esc(v.cota||"—")+" · "+dataBR(v.data)}</span></div>
+    <span class="sp"></span><span class="tag ${v.status==="atrasada"?"red":v.status==="contemplada"?"green":""}">${L.statusNome[v.status]||v.status}</span></div>
     <p>Comissão: <b>${brl(tot)}</b> · recebido <b>${brl(rec)}</b> · a receber <b>${brl(tot-rec)}</b></p>
     <div class="barra"><i style="width:${tot?Math.min(100,Math.round(100*rec/tot)):0}%"></i></div>
-    <div class="row" style="margin-top:8px">${btnWhats(v.tel,msgVenda(v,"assembleia"),"WhatsApp assembleia")}
-    ${v.status==="atrasada"?btnWhats(v.tel,msgVenda(v,"atraso"),"WhatsApp atraso"):""}
+    <div class="row" style="margin-top:8px">${btnWhats(v.tel,msgVenda(v,"assembleia"),L.whatsPos)}
+    ${v.status==="atrasada"?btnWhats(v.tel,msgVenda(v,"atraso"),AUT?"WhatsApp pagamento":"WhatsApp atraso"):""}
     <button class="btn" onclick="registrarContato('${v.id}')">Registrei contato hoje</button>
     <button class="btn" onclick="editVenda='${v.id}';mostrandoFormVenda=false;render()">Editar</button></div>
     <details><summary>ver detalhes — parcelas e pós-venda</summary>
@@ -364,34 +450,34 @@ function telaVendas(){
       <td>${p.recebido!=null?brl(p.recebido)+(div?' <span class="tag amber">divergente</span>':"")+"<br><span class='muted'>"+dataBR(p.dataRecebido)+"</span>":"—"}</td>
       <td>${p.recebido==null?`<button class="btn" onclick="receberParcela('${v.id}',${p.n})">Recebi</button>`:`<button class="btn" onclick="desfazerParcela('${v.id}',${p.n})">Desfazer</button>`}</td></tr>`}).join("")}
     </table>
-    <p class="muted">Assembleia: ${dataBR(v.pos.assembleia)} · último contato: ${dataBR(v.pos.ultimoContato)}
+    <p class="muted">${L.posLabel}: ${dataBR(v.pos.assembleia)} · último contato: ${dataBR(v.pos.ultimoContato)}
     ${v.pos.promessaData?"<br>Promessa: "+esc(v.pos.promessaTexto||"pagamento")+" até "+dataBR(v.pos.promessaData):""}
     ${v.pos.contatos.length?"<br>Contatos: "+v.pos.contatos.map(c=>dataBR(c.data)+(c.tipo==="tentativa"?" (tentativa)":"")).join(", "):""}</p>
     <button class="btn perigo" onclick="excluirVenda('${v.id}')">Excluir venda</button></details></div>`}).join("")
   :'<div class="card vazio">Nenhuma venda ainda. Toque em “+ Nova venda”.</div>'}`;
 }
 function formVenda(v){
-  v=v||{cliente:"",tel:"",adm:"",credito:"",grupo:"",cota:"",data:hoje(),status:"ativa",modelo:"carro2",pos:{assembleia:""}};
+  v=v||{cliente:"",tel:"",adm:"",credito:"",grupo:"",cota:"",data:hoje(),status:"ativa",modelo:AUT?"vendaDireta":"carro2",pos:{assembleia:""}};
   return `<div class="card"><h3>${editVenda?"Editar venda":"Nova venda"}</h3><div class="form2">
    <div><label>Cliente</label><input id="v_cliente" value="${esc(v.cliente)}"></div>
    <div><label>WhatsApp (com DDD)</label><input id="v_tel" inputmode="tel" value="${esc(v.tel)}"></div>
-   <div><label>Administradora</label><input id="v_adm" value="${esc(v.adm)}"></div>
-   <div><label>Crédito (R$)</label><input id="v_credito" inputmode="decimal" value="${v.credito||""}"></div>
-   <div><label>Grupo</label><input id="v_grupo" value="${esc(v.grupo)}"></div>
-   <div><label>Cota</label><input id="v_cota" value="${esc(v.cota)}"></div>
+   <div><label>${L.admLabel}</label><input id="v_adm" value="${esc(v.adm)}"></div>
+   <div><label>${L.creditoLabel}</label><input id="v_credito" inputmode="decimal" value="${v.credito||""}"></div>
+   ${AUT?"":`<div><label>Grupo</label><input id="v_grupo" value="${esc(v.grupo)}"></div>
+   <div><label>Cota</label><input id="v_cota" value="${esc(v.cota)}"></div>`}
    <div><label>Data da venda</label><input id="v_data" type="date" value="${v.data}"></div>
-   <div><label>Próxima assembleia</label><input id="v_assembleia" type="date" value="${v.pos.assembleia||""}"></div>
-   <div><label>Status</label><select id="v_status">${["ativa","atrasada","contemplada","cancelada"].map(s=>`<option ${v.status===s?"selected":""}>${s}</option>`).join("")}</select></div>
+   <div><label>${L.posLabel}</label><input id="v_assembleia" type="date" value="${v.pos.assembleia||""}"></div>
+   <div><label>Status</label><select id="v_status">${["ativa","atrasada","contemplada","cancelada"].map(s=>`<option value="${s}" ${v.status===s?"selected":""}>${L.statusNome[s]}</option>`).join("")}</select></div>
    <div><label>Comissão (modelo)</label><select id="v_modelo">${Object.entries(MODELOS).map(([k,m])=>`<option value="${k}" ${v.modelo===k?"selected":""}>${m.nome} (${m.p.join("% + ")}%)</option>`).join("")}</select></div>
   </div>
   <div class="form2">
    <div><label>Promessa de pagamento — data</label><input id="v_promessa_data" type="date" value="${v.pos.promessaData||""}"></div>
-   <div><label>Promessa — o que prometeu</label><input id="v_promessa_texto" value="${esc(v.pos.promessaTexto||"")}" placeholder="Ex.: paga o boleto sexta"></div>
+   <div><label>Promessa — o que prometeu</label><input id="v_promessa_texto" value="${esc(v.pos.promessaTexto||"")}" placeholder="${AUT?"Ex.: paga a entrada sexta":"Ex.: paga o boleto sexta"}"></div>
   </div>
   <p class="muted">Com promessa marcada, o atraso sai da fila até a data prometida; se vencer sem pagar, volta no topo da fila. Promessa não marca nada como pago.</p>
   <label>Percentuais personalizados (separados por ; — só se escolher Personalizado)</label>
-  <input id="v_perc" placeholder="Ex.: 1,5; 1,5" value="${v.modelo==="personalizado"&&v.parcelas?esc(v.parcelas.map(p=>(100*p.valor/v.credito).toFixed(2).replace(".",",")).join("; ")):""}">
-  <p class="muted">As parcelas de comissão são geradas a partir do crédito, uma por mês, previstas 5 dias após cada mês da venda. ${editVenda?"Editar regenera as parcelas mantendo as já recebidas pelo número.":""}</p>
+  <input id="v_perc" placeholder="${AUT?"Ex.: 10 ou 5; 5":"Ex.: 1,5; 1,5"}" value="${v.modelo==="personalizado"&&v.parcelas?esc(v.parcelas.map(p=>(100*p.valor/v.credito).toFixed(2).replace(".",",")).join("; ")):""}">
+  <p class="muted">${L.percNota} ${editVenda?"Editar regenera as parcelas mantendo as já recebidas pelo número.":""}</p>
   <p class="row"><button class="btn pri" onclick="salvarVenda()">Salvar venda</button>
   <button class="btn" onclick="editVenda=null;mostrandoFormVenda=false;render()">Cancelar</button></p></div>`;
 }
@@ -402,13 +488,13 @@ function telaAjustes(){
   const temSenha=!DEMONSTRACAO&&!!localStorage.getItem(CHAVE_SENHA);
   return `<h2>Ajustes</h2>${avisoHTML()}
   <div class="card"><h3>Metas do mês</h3><div class="form2">
-   <div><label>Crédito (R$)</label><input id="m_credito" inputmode="decimal" value="${dados.metas.credito||""}"></div>
-   <div><label>Cotas</label><input id="m_cotas" inputmode="numeric" value="${dados.metas.cotas||""}"></div>
+   <div><label>${L.metaCredito}</label><input id="m_credito" inputmode="decimal" value="${dados.metas.credito||""}"></div>
+   <div><label>${L.metaCotas}</label><input id="m_cotas" inputmode="numeric" value="${dados.metas.cotas||""}"></div>
    <div><label>Comissão (R$)</label><input id="m_comissao" inputmode="decimal" value="${dados.metas.comissao||""}"></div></div>
    <p><button class="btn pri" onclick="salvarMetas()">Salvar metas</button></p></div>
   <div class="card"><h3>Mensagens prontas de WhatsApp</h3>
    <p class="muted">Use {nome}, {valor} e {data}. A mensagem abre pronta no WhatsApp; você confere e envia um a um.</p>
-   ${Object.keys(MSG_PADRAO).map(k=>`<label>${{novo:"Lead novo",qualificacao:"Qualificação",simulacao:"Simulação",negociacao:"Negociação",fechado:"Fechado",retorno:"Retorno",assembleia:"Assembleia",atraso:"Atraso"}[k]}</label><textarea id="msg_${k}" rows="2">${esc(dados.mensagens[k]||"")}</textarea>`).join("")}
+   ${Object.keys(MSG_PADRAO).map(k=>`<label>${{novo:"Lead novo",qualificacao:"Qualificação",simulacao:AUT?"Proposta":"Simulação",negociacao:"Negociação",fechado:"Fechado",retorno:"Retorno",assembleia:L.msgPos,atraso:L.msgAtraso}[k]}</label><textarea id="msg_${k}" rows="2">${esc(dados.mensagens[k]||"")}</textarea>`).join("")}
    <p><button class="btn pri" onclick="salvarMensagens()">Salvar mensagens</button></p></div>
 ${DEMONSTRACAO?`<div class="card"><h3>Demonstração</h3><p class="muted">Sem login, sem senha e sem backup: esta tela é só para conhecer o modelo. Ao fechar ou atualizar, os dados de exemplo voltam ao começo.</p></div>`:`  <div class="card"><h3>Backup e Excel</h3>
    <p class="muted">Exporte o backup antes de trocar de aparelho. Importar substitui os dados atuais.</p>
@@ -423,7 +509,7 @@ ${DEMONSTRACAO?`<div class="card"><h3>Demonstração</h3><p class="muted">Sem lo
   <div class="card"><h3>Começar</h3><div class="row">
    <button class="btn" onclick="restaurarExemplo()">Restaurar dados de exemplo</button>
    <button class="btn perigo" onclick="comecarZero()">Apagar tudo e começar do zero</button></div></div>`}
-  <p class="muted" style="text-align:center">CRM do Vendedor · Tá Conferido<span class="tcp-pro">Pro</span><span class="tcp-check" aria-hidden="true">✓</span> — Sistema não precisa ser complicado. Precisa ser eficiente.</p>`;
+  <p class="muted" style="text-align:center">${DEMONSTRACAO?MODELO_DEMO:"CRM do Vendedor"} · Tá Conferido<span class="tcp-pro">Pro</span><span class="tcp-check" aria-hidden="true">✓</span> — Sistema não precisa ser complicado. Precisa ser eficiente.</p>`;
 }
 
 /* ---------- ações ---------- */
@@ -437,8 +523,12 @@ function salvarLead(){
   else{dados.leads.unshift({id:id(),criado:hoje(),...base});mostrandoFormLead=false;toast("Lead salvo ✓")}
   salvar();
 }
-const PROXIMA_ACAO={qualificacao:["Qualificar: prazo e parcela que cabe no bolso",1],
-  simulacao:["Enviar a simulação e confirmar que recebeu",1],
+const PROXIMA_ACAO=AUT?{qualificacao:["Entender a necessidade e o prazo",1],
+  simulacao:["Enviar a proposta e confirmar que recebeu",1],
+  negociacao:["Tirar as dúvidas e fechar a proposta",2],
+  fechado:["Confirmar o pedido e a entrega",7]}
+:{qualificacao:["Qualificar: prazo e parcela que cabe no bolso",1],
+  simulacao:[ESP?"Enviar a simulação da carta e confirmar que recebeu":"Enviar a simulação e confirmar que recebeu",1],
   negociacao:["Tirar as dúvidas e fechar a proposta",2],
   fechado:["Confirmar o contrato e a primeira assembleia",7]};
 function avancarLead(lid){const l=dados.leads.find(x=>x.id===lid);const i=ETAPAS.findIndex(e=>e[0]===l.etapa);
@@ -454,8 +544,8 @@ function converterLead(lid){const l=dados.leads.find(x=>x.id===lid);l.etapa="fec
   toast("Lead fechado! Complete a venda ✓")}
 function novaVenda(){mostrandoFormVenda=true;editVenda=null;render()}
 function salvarVenda(){
-  const g=i=>document.getElementById(i).value.trim();
-  if(!g("v_cliente")||!num(g("v_credito")))return toast("Informe cliente e crédito.");
+  const g=i=>(document.getElementById(i)?.value||"").trim();
+  if(!g("v_cliente")||!num(g("v_credito")))return toast(L.salvarVendaErro);
   const modelo=g("v_modelo"),credito=num(g("v_credito")),data=g("v_data")||hoje();
   let perc=MODELOS[modelo].p;
   if(modelo==="personalizado"){perc=g("v_perc").split(/[;]/).map(x=>num(x)).filter(x=>x>0);if(!perc.length)return toast("Informe os percentuais, ex.: 1,5; 1,5")}
@@ -540,9 +630,9 @@ const iaNorm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").to
 function iaRespostaPergunta(){
   const q=iaNorm(iaPergunta); if(!q.trim())return "";
   const lead=dados.leads.find(l=>q.includes(iaNorm(l.nome))||q.includes(iaNorm(l.nome.split(" ")[0])));
-  if(lead)return `${lead.nome} está em ${ETAPAS.find(e=>e[0]===lead.etapa)[1]}, crédito de ${brl(lead.valor)}. Próxima ação: ${lead.acao||"definir retorno"}${lead.retorno?" em "+dataBR(lead.retorno):""}. ${lead.obs||""}`.trim();
+  if(lead)return `${lead.nome} está em ${ETAPAS.find(e=>e[0]===lead.etapa)[1]}, ${L.iaValorLead} ${brl(lead.valor)}. Próxima ação: ${lead.acao||"definir retorno"}${lead.retorno?" em "+dataBR(lead.retorno):""}. ${lead.obs||""}`.trim();
   const venda=dados.vendas.find(v=>q.includes(iaNorm(v.cliente))||q.includes(iaNorm(v.cliente.split(" ")[0])));
-  if(venda)return `${venda.cliente}: crédito de ${brl(venda.credito)}, comissão total de ${brl(comissaoTotal(venda))}, já recebido ${brl(recebido(venda))} e a receber ${brl(comissaoTotal(venda)-recebido(venda))}. Assembleia em ${dataBR(venda.pos.assembleia)}.`;
+  if(venda)return `${venda.cliente}: ${L.iaValorVenda} ${brl(venda.credito)}${AUT&&venda.adm?" ("+venda.adm+")":""}, comissão total de ${brl(comissaoTotal(venda))}, já recebido ${brl(recebido(venda))} e a receber ${brl(comissaoTotal(venda)-recebido(venda))}. ${L.posLabel} em ${dataBR(venda.pos.assembleia)}.`;
   if(/comiss|meta|receb/.test(q)){
     const parcelas=dados.vendas.flatMap(v=>v.parcelas);
     return `No modelo, a comissão prevista é ${brl(parcelas.filter(p=>p.recebido==null).reduce((s,p)=>s+p.valor,0))} a receber e ${brl(parcelas.filter(p=>p.recebido!=null).reduce((s,p)=>s+p.recebido,0))} já recebido. A meta de comissão é ${brl(dados.metas.comissao)}.`;
@@ -551,12 +641,24 @@ function iaRespostaPergunta(){
     const t=tarefas().slice(0,3);
     return t.length?`Comece por: ${t.map(x=>x.titulo).join("; ")}.`:"Não há pendência vencida ou para hoje nos dados de exemplo.";
   }
-  if(/assembleia/.test(q)){
-    const v=dados.vendas.filter(x=>x.pos.assembleia).sort((a,b)=>a.pos.assembleia<b.pos.assembleia?-1:1)[0];
-    return v?`A próxima assembleia do modelo é de ${v.cliente}, dia ${dataBR(v.pos.assembleia)}, grupo ${v.grupo||"—"}.`:"Não há assembleia cadastrada no modelo.";
+  if(/assembleia|entrega/.test(q)){
+    const v=dados.vendas.filter(x=>x.pos.assembleia&&x.pos.assembleia>=hoje()).sort((a,b)=>a.pos.assembleia<b.pos.assembleia?-1:1)[0]
+      ||dados.vendas.filter(x=>x.pos.assembleia).sort((a,b)=>a.pos.assembleia<b.pos.assembleia?-1:1)[0];
+    if(!v)return AUT?"Não há entrega cadastrada no modelo.":"Não há assembleia cadastrada no modelo.";
+    return AUT?`A próxima entrega do modelo é de ${v.cliente} (${v.adm||"venda"}), dia ${dataBR(v.pos.assembleia)}.`
+      :`A próxima assembleia do modelo é de ${v.cliente}, dia ${dataBR(v.pos.assembleia)}, grupo ${v.grupo||"—"}, cota ${v.cota||"—"}.`;
+  }
+  if(AUT&&/proposta/.test(q)){
+    const ls=dados.leads.filter(l=>["simulacao","negociacao"].includes(l.etapa));
+    return ls.length?`Propostas em andamento no modelo: ${ls.map(l=>l.nome+" ("+brl(l.valor)+", "+ETAPAS.find(e=>e[0]===l.etapa)[1]+")").join("; ")}.`:"Nenhuma proposta em andamento no modelo.";
+  }
+  if(ESP&&/carta/.test(q)){
+    const vs=dados.vendas.filter(v=>v.status!=="cancelada");
+    return `No modelo são ${vs.length} cartas vendidas, somando ${brl(vs.reduce((s,v)=>s+v.credito,0))}. A maior é a de ${vs.slice().sort((a,b)=>b.credito-a.credito)[0]?.cliente||"—"}.`;
   }
   if(/data|dia e hoje|que dia/.test(q))return `Hoje é ${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}.`;
-  return "Nesta demonstração, respondo com os dados de exemplo da sua carteira. No plano individual pago, a Analisar IA PRO responde também sobre consórcio, mercado, taxas com fonte e data, rotas, textos, contas e curiosidades — sem inventar dado da sua carteira.";
+  return AUT?"Nesta demonstração, respondo com os dados de exemplo da sua carteira. No plano individual pago, a Analisar IA PRO responde também sobre mercado, taxas com fonte e data, rotas, textos, contas e curiosidades — sem inventar dado da sua carteira."
+    :"Nesta demonstração, respondo com os dados de exemplo da sua carteira. No plano individual pago, a Analisar IA PRO responde também sobre consórcio, mercado, taxas com fonte e data, rotas, textos, contas e curiosidades — sem inventar dado da sua carteira.";
 }
 function iaMontarAcoes(){
   iaAcoes=[];
@@ -588,7 +690,7 @@ function iaResultadoHTML(){
       ${!focoComissao?`<div class="tcp-ia-card acao"><h4>${focoClientes?"Clientes para mexer":"O que fazer agora"}</h4>
         ${acoes.length||Object.keys(iaFeitosInfo).length?`<ul class="tcp-ia-acoes">${Object.values(iaFeitosInfo).map(a=>`<li><span class="tcp-ia-acao-texto">${esc(a.texto)}</span><button class="tcp-ia-executar feito" disabled>✓ Feito</button><span class="tcp-ia-acao-feito">✓ ${esc(a.feito)}</span></li>`).join("")}${acoes.filter(a=>!iaFeitos.has(a.id)).map(a=>{const i=iaAcoes.indexOf(a);return `<li><span class="tcp-ia-acao-texto">${esc(a.texto)}</span><button class="tcp-ia-executar ${iaFeitos.has(a.id)?"feito":""}" ${iaFeitos.has(a.id)?"disabled":""} onclick="executarIA(${i})">${iaFeitos.has(a.id)?"✓ Feito":esc(a.botao)}</button>${iaFeitos.has(a.id)?`<span class="tcp-ia-acao-feito">✓ ${esc(a.feito)}</span>`:""}</li>`}).join("")}</ul>`:"<p>Nenhuma pendência no modelo agora.</p>"}
         <p class="tcp-ia-acoes-nota">Executar age só nesta demonstração. A IA nunca envia mensagem sozinha, nunca apaga e nunca marca comissão como recebida.</p></div>`:""}
-      ${!focoRetornos?`<div class="tcp-ia-card"><h4>Comissão e meta</h4><p>Meta de crédito ${brl(dados.metas.credito)}, ${dados.metas.cotas} cotas e ${brl(dados.metas.comissao)} de comissão. A receber no modelo: <strong>${brl(aReceber)}</strong>.</p></div>`:""}
+      ${!focoRetornos?`<div class="tcp-ia-card"><h4>Comissão e meta</h4><p>${AUT?`Meta de vendas ${brl(dados.metas.credito)}, ${dados.metas.cotas} vendas`:ESP?`Meta de cartas ${brl(dados.metas.credito)}, ${dados.metas.cotas} cartas`:`Meta de crédito ${brl(dados.metas.credito)}, ${dados.metas.cotas} cotas`} e ${brl(dados.metas.comissao)} de comissão. A receber no modelo: <strong>${brl(aReceber)}</strong>.</p></div>`:""}
       ${textoFinal&&!focoComissao?`<div class="tcp-ia-card"><h4>Texto pronto para ${esc(primeiroRetorno.nome)}</h4><p>${esc(textoFinal)}</p><div class="tcp-ia-texto-botoes"><button class="tcp-ia-copiar" onclick="copiarTextoIA()">Copiar texto</button>${btnWhats(primeiroRetorno.tel,textoFinal,"Abrir WhatsApp").replace('class="btn whats"','class="tcp-ia-whatsapp"')}</div><p class="tcp-ia-texto-nota">Você confere e envia um a um. Nada é enviado sozinho.</p></div>`:""}
     </div>
     <span class="tcp-ia-selo">Demonstração — somente com informações do modelo</span>
@@ -606,7 +708,7 @@ function abrirIA(){
     </div>
     <div class="tcp-ia-pergunta"><label class="tcp-ia-label" for="iaPergunta">Pergunte qualquer coisa (opcional)</label>
     <input id="iaPergunta" type="text" value="${esc(iaPergunta)}" placeholder="Ex.: quem devo retornar primeiro? Quanto tenho a receber?">
-    <p class="tcp-ia-pergunta-dica">Na demonstração, a resposta usa os dados de exemplo. No plano pago, ela responde também consórcio, mercado, taxa, rota, texto e curiosidade.</p></div>
+    <p class="tcp-ia-pergunta-dica">Na demonstração, a resposta usa os dados de exemplo. No plano pago, ela responde também ${AUT?"mercado":"consórcio, mercado"}, taxa, rota, texto e curiosidade.</p></div>
     <div class="tcp-ia-botoes"><button class="tcp-ia-analisar" onclick="analisarIA()"><span class="tcp-ia-spark">✦</span> Analisar IA PRO</button></div>
     <div id="iaResultado">${iaResultadoHTML()}</div>
   </div>`;
@@ -650,11 +752,14 @@ const ABAS=[["painel","🏠","Painel"],["leads","🎯","Leads"],["vendas","💰"
 function render(manterFoco){
   document.getElementById("nav").innerHTML=ABAS.map(([a,i,n])=>`<button class="${aba===a?"on":""}" onclick="ir('${a}')"><i>${i}</i>${n}</button>`).join("");
   const tela={painel:telaPainel,leads:telaLeads,vendas:telaVendas,tarefas:telaTarefas,ajustes:telaAjustes}[aba];
-  document.getElementById("app").innerHTML=tela();
+  document.getElementById("app").innerHTML=(DEMONSTRACAO&&aba!=="painel"&&aba!=="ajustes"?avisoHTML():"")+tela();
   if(manterFoco){const inp=document.querySelector("main input");if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}}
 }
 if(DEMONSTRACAO){
   document.title=MODELO_DEMO+" — Demonstração";
+  document.querySelector('meta[name="description"]').content=AUT
+    ?"Demonstração do CRM do Vendedor Autônomo: proposta, retorno, vendas e comissão. Dados de exemplo, sem senha."
+    :"Demonstração do ContemplaPro Especialista: carta, assembleia, pós-venda e comissão. Dados de exemplo, sem senha.";
   document.getElementById("tituloApp").textContent=MODELO_DEMO;
   document.getElementById("subtituloApp").innerHTML='Tá Conferido<span class="tcp-pro">Pro</span><span class="tcp-check" aria-hidden="true">✓</span> · demonstração';
 }
