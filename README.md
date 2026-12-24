@@ -54,3 +54,11 @@ Commit sugerido: `CRM do Vendedor ferramenta gratuita`
 - Cache `crm-vendedor-v5-demonstracao-sem-senha`.
 - Analisar IA PRO de modelo somente na demonstração: botão flutuante, focos, pergunta opcional respondida com dados de exemplo, prioridades, Executar no modelo, texto pronto/WhatsApp manual e selo de demonstração. Não aparece na ferramenta gratuita.
 - Cache `crm-vendedor-v6-demonstracao-ia-modelo`.
+
+## Fase 1 automações 2026-12-23 — fila Hoje (v9, local, não publicada)
+- **Fila única "Hoje precisa de você"** no Painel (5 primeiros, resto em "ver detalhes") e completa na aba Tarefas, priorizada: promessa vencida → cliente em atraso → retorno atrasado/hoje → comissão a conferir → assembleia → sem contato 30+ dias → backup atrasado. Substitui Agenda de retornos e Alertas do Painel (sem duplicar).
+- Cada cartão: **Aprovar / Editar / Ignorar** (ignorar lembra amanhã, gravado no aparelho) + atalhos diretos WhatsApp (manual, um a um) e Ligar. O cartão diz o que o Aprovar faz antes do toque. Aprovar nunca envia mensagem sozinho e nunca marca comissão recebida sem a pessoa confirmar/corrigir o valor.
+- **Próxima ação sugerida ao avançar etapa**, com data de retorno sugerida por etapa (editável).
+- **Tentativa e promessa**: última tentativa e promessa (data + o que prometeu) no lead e promessa de pagamento na venda. Com promessa marcada, o item sai da fila até a data; vencida, volta no topo. Promessa não marca nada como pago.
+- **Aviso de backup atrasado** na fila (ferramenta gratuita com dados reais; nunca exportou ou último há mais de 7 dias). Exportar marca a data do último backup. Demonstração não tem backup nem IA na ferramenta gratuita — Analisar IA PRO de modelo continua só na demonstração individual.
+- Cache `crm-vendedor-v9-fila-hoje`; marcador oculto `crm-vendedor-v9-fila-hoje` no HTML. Nenhum arquivo para deletar.

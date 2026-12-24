@@ -6,6 +6,7 @@
 <title>CRM do Vendedor — Tá ConferidoPro</title>
 <meta name="description" content="Ferramenta gratuita para vendedor de consórcio: leads, funil, vendas, pós-venda, comissões e metas. Dados só no seu aparelho.">
 <meta name="theme-color" content="#0a2540">
+<meta name="versao" content="crm-vendedor-v9-fila-hoje">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="assistente-ia-demo.css">
@@ -54,6 +55,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 #boasVindas .alerta-codigo{background:#fff7e6;border:1px solid #f2c94c;border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.5;margin-bottom:14px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:var(--navy);color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;z-index:60;display:none;max-width:92vw;text-align:center}
 h2{font-size:19px;margin:18px 0 10px}
+.fila-card{border-left:5px solid var(--amber)}
+.fila-card.urgente{border-left-color:var(--red)}
+.fila-aprovar{font-size:13px;color:var(--muted);margin:6px 0}
+.fila-acoes{margin-top:8px}
+.fila-acoes .btn{flex:1 1 auto;text-align:center;text-decoration:none}
+.fila-acoes .btn.aprovar{flex:2 1 auto}
 
 /* Padrão logo Tá ConferidoPro: Pro + check verdes */
 .tcp-pro{color:#00a85c !important;display:inline !important}
@@ -126,32 +133,33 @@ function montar(modelo,vars){return String(modelo||"").replace(/\{(\w+)\}/g,(_,k
 
 function exemplo(){
   const h=hoje();
-  const mkVenda=(cliente,tel,adm,credito,grupo,cota,diasAtras,modelo,status,recebidas,assembleia,ultimo)=>{
+  const mkVenda=(cliente,tel,adm,credito,grupo,cota,diasAtras,modelo,status,recebidas,assembleia,ultimo,promessaData,promessaTexto)=>{
     const p=MODELOS[modelo].p, data=somaDias(h,-diasAtras);
     return {id:id(),cliente,tel,adm,credito,grupo,cota,data,status,modelo,
       parcelas:p.map((pc,i)=>({n:i+1,prevista:somaDias(somaMeses(data,i),5),valor:+(credito*pc/100).toFixed(2),
         recebido:i<recebidas?+(credito*pc/100).toFixed(2):null,dataRecebido:i<recebidas?somaDias(somaMeses(data,i),6):""})),
-      pos:{assembleia,ultimoContato:ultimo,contatos:[]}}};
-  return {exemplo:true,
+      pos:{assembleia,ultimoContato:ultimo,contatos:[],promessaData:promessaData||"",promessaTexto:promessaTexto||""}}};
+  return {exemplo:true,adiados:{},ultimoBackup:"",
     metas:{credito:300000,cotas:4,comissao:6000}, mensagens:{...MSG_PADRAO},
     leads:[
       {id:id(),nome:"Marcos Silva",tel:"11987650001",valor:80000,mod:"auto",etapa:"novo",origem:"instagram",retorno:h,acao:"Primeiro contato",obs:"Quer trocar de carro este ano.",criado:somaDias(h,-1)},
-      {id:id(),nome:"Juliana Prado",tel:"11987650002",valor:350000,mod:"imovel",etapa:"simulacao",origem:"indicacao",retorno:somaDias(h,-2),acao:"Enviar simulação",obs:"Indicada pela Ana.",criado:somaDias(h,-6)},
+      {id:id(),nome:"Juliana Prado",tel:"11987650002",valor:350000,mod:"imovel",etapa:"simulacao",origem:"indicacao",retorno:somaDias(h,-2),acao:"Enviar simulação",obs:"Indicada pela Ana.",criado:somaDias(h,-6),ultimaTentativa:somaDias(h,-3),promessaData:"",promessaTexto:""},
       {id:id(),nome:"Roberto Alves",tel:"11987650003",valor:60000,mod:"auto",etapa:"negociacao",origem:"whatsapp",retorno:somaDias(h,1),acao:"Fechar proposta",obs:"Achou a parcela alta, oferecer crédito menor.",criado:somaDias(h,-12)},
       {id:id(),nome:"Fernanda Lima",tel:"11987650004",valor:25000,mod:"moto",etapa:"qualificacao",origem:"facebook",retorno:somaDias(h,2),acao:"Qualificar renda",obs:"",criado:somaDias(h,-3)},
       {id:id(),nome:"Carlos Mendes",tel:"11987650005",valor:500000,mod:"imovel",etapa:"perdido",origem:"anuncio",retorno:"",acao:"",obs:"Fechou com outro vendedor.",criado:somaDias(h,-30)}],
     vendas:[
       mkVenda("Ana Beatriz Souza","11987650006","Administradora Exemplo",100000,"4521","128",40,"carro2","ativa",1,somaDias(h,6),somaDias(h,-10)),
       mkVenda("Paulo Ferreira","11987650007","Administradora Exemplo",400000,"780","45",75,"imovelParcelinha","ativa",2,somaDias(h,-3),somaDias(h,-45)),
-      mkVenda("Luciana Costa","11987650008","Outra Administradora",70000,"2210","87",10,"carro2","atrasada",0,somaDias(h,12),somaDias(h,-4)) ]};
+      mkVenda("Luciana Costa","11987650008","Outra Administradora",70000,"2210","87",10,"carro2","atrasada",0,somaDias(h,12),somaDias(h,-4),somaDias(h,-1),"Prometeu pagar o boleto") ]};
 }
-function vazio(){return {exemplo:false,metas:{credito:0,cotas:0,comissao:0},mensagens:{...MSG_PADRAO},leads:[],vendas:[]}}
+function vazio(){return {exemplo:false,adiados:{},ultimoBackup:"",metas:{credito:0,cotas:0,comissao:0},mensagens:{...MSG_PADRAO},leads:[],vendas:[]}}
 let dados;
 if(DEMONSTRACAO)dados=exemplo();
 else{
   try{dados=JSON.parse(localStorage.getItem(CHAVE))||exemplo()}catch(e){dados=exemplo()}
   if(!dados.leads||!dados.vendas)dados=exemplo();
 }
+dados.adiados=dados.adiados||{}; dados.ultimoBackup=dados.ultimoBackup||"";
 let aba="painel", filtroEtapa="todas", busca="", editLead=null, editVenda=null, mostrandoFormLead=false, mostrandoFormVenda=false;
 function salvar(){
   if(!DEMONSTRACAO){
@@ -166,15 +174,87 @@ const comissaoTotal=v=>v.parcelas.reduce((s,p)=>s+p.valor,0);
 const recebido=v=>v.parcelas.reduce((s,p)=>s+(p.recebido||0),0);
 function tarefas(){
   const h=hoje(),t=[];
-  dados.leads.filter(l=>!["fechado","perdido"].includes(l.etapa)&&l.retorno&&l.retorno<=h)
-    .forEach(l=>t.push({tipo:"retorno",data:l.retorno,titulo:(l.retorno<h?"Retorno atrasado: ":"Retorno hoje: ")+l.nome,det:l.acao||"Falar com o lead",lead:l}));
-  dados.vendas.filter(v=>v.status!=="cancelada").forEach(v=>{
-    v.parcelas.filter(p=>p.recebido==null&&p.prevista<h).forEach(p=>t.push({tipo:"parcela",data:p.prevista,titulo:"Comissão a conferir: "+v.cliente,det:"Parcela "+p.n+" de "+brl(p.valor)+" prevista em "+dataBR(p.prevista),venda:v,parcela:p}));
-    if(v.pos.assembleia&&v.pos.assembleia>=h&&v.pos.assembleia<=somaDias(h,7))t.push({tipo:"assembleia",data:v.pos.assembleia,titulo:"Assembleia chegando: "+v.cliente,det:"Dia "+dataBR(v.pos.assembleia)+" · grupo "+(v.grupo||"—"),venda:v});
-    if(v.pos.ultimoContato&&v.pos.ultimoContato<somaDias(h,-30))t.push({tipo:"semcontato",data:v.pos.ultimoContato,titulo:"Sem contato há 30+ dias: "+v.cliente,det:"Último contato em "+dataBR(v.pos.ultimoContato),venda:v});
-    if(v.status==="atrasada")t.push({tipo:"atraso",data:h,titulo:"Cliente em atraso: "+v.cliente,det:"Falar sobre o boleto em aberto",venda:v});
+  dados.leads.filter(l=>!["fechado","perdido"].includes(l.etapa)).forEach(l=>{
+    if(l.promessaData&&l.promessaData<=h)
+      t.push({chave:"promessa-lead-"+l.id+"-"+l.promessaData,tipo:"promessa",prioridade:0,data:l.promessaData,valor:l.valor||0,
+        titulo:"Promessa vencida: "+l.nome,det:(l.promessaTexto||"Prometeu retorno")+" · prometido para "+dataBR(l.promessaData),
+        aprovar:"registrar a tentativa de hoje, limpar a promessa e remarcar o retorno para amanhã",lead:l});
+    else if(!l.promessaData&&l.retorno&&l.retorno<=h)
+      t.push({chave:"retorno-"+l.id+"-"+l.retorno,tipo:"retorno",prioridade:l.retorno<h?2:3,data:l.retorno,valor:l.valor||0,
+        titulo:(l.retorno<h?"Retorno atrasado: ":"Retorno hoje: ")+l.nome,
+        det:(l.acao||"Falar com o lead")+(l.ultimaTentativa?" · última tentativa em "+dataBR(l.ultimaTentativa):""),
+        aprovar:"registrar a tentativa de hoje e remarcar o retorno para amanhã (o WhatsApp você abre e envia um a um)",lead:l});
   });
-  return t.sort((a,b)=>a.data<b.data?-1:1);
+  dados.vendas.filter(v=>v.status!=="cancelada").forEach(v=>{
+    const promessaVencida=v.status==="atrasada"&&v.pos.promessaData&&v.pos.promessaData<=h;
+    if(promessaVencida)
+      t.push({chave:"promessa-venda-"+v.id+"-"+v.pos.promessaData,tipo:"promessa",prioridade:0,data:v.pos.promessaData,valor:v.credito||0,
+        titulo:"Promessa de pagamento vencida: "+v.cliente,det:(v.pos.promessaTexto||"Prometeu pagar o boleto")+" · prometido para "+dataBR(v.pos.promessaData),
+        aprovar:"registrar a tentativa de hoje e limpar a promessa (nada é marcado como pago)",venda:v});
+    else if(v.status==="atrasada"&&!v.pos.promessaData)
+      t.push({chave:"atraso-"+v.id,tipo:"atraso",prioridade:1,data:h,valor:v.credito||0,
+        titulo:"Cliente em atraso: "+v.cliente,det:"Falar sobre o boleto em aberto",
+        aprovar:"registrar a tentativa de hoje e lembrar de novo amanhã (o WhatsApp você abre e envia um a um)",venda:v});
+    v.parcelas.filter(p=>p.recebido==null&&p.prevista<h).forEach(p=>t.push({chave:"parcela-"+v.id+"-"+p.n,tipo:"parcela",prioridade:4,data:p.prevista,valor:p.valor,
+      titulo:"Comissão a conferir: "+v.cliente,det:"Parcela "+p.n+" de "+brl(p.valor)+" prevista em "+dataBR(p.prevista),
+      aprovar:"conferir o recebimento com o valor preparado — você confirma ou corrige o valor",venda:v,parcela:p}));
+    if(v.pos.assembleia&&v.pos.assembleia>=h&&v.pos.assembleia<=somaDias(h,7))t.push({chave:"assembleia-"+v.id+"-"+v.pos.assembleia,tipo:"assembleia",prioridade:5,data:v.pos.assembleia,valor:v.credito||0,
+      titulo:"Assembleia chegando: "+v.cliente,det:"Dia "+dataBR(v.pos.assembleia)+" · grupo "+(v.grupo||"—"),
+      aprovar:"registrar que você já avisou o cliente hoje",venda:v});
+    if(v.pos.ultimoContato&&v.pos.ultimoContato<somaDias(h,-30))t.push({chave:"semcontato-"+v.id+"-"+v.pos.ultimoContato,tipo:"semcontato",prioridade:6,data:v.pos.ultimoContato,valor:v.credito||0,
+      titulo:"Sem contato há 30+ dias: "+v.cliente,det:"Último contato em "+dataBR(v.pos.ultimoContato),
+      aprovar:"registrar contato de hoje",venda:v});
+  });
+  if(!DEMONSTRACAO&&!dados.exemplo&&(!dados.ultimoBackup||dados.ultimoBackup<somaDias(h,-7)))
+    t.push({chave:"backup",tipo:"backup",prioridade:7,data:dados.ultimoBackup||h,valor:0,
+      titulo:"Backup atrasado",det:dados.ultimoBackup?"Último backup em "+dataBR(dados.ultimoBackup):"Você ainda não exportou backup neste aparelho",
+      aprovar:"exportar o backup agora e guardar o arquivo fora do aparelho"});
+  return t.filter(x=>!(dados.adiados[x.chave]&&dados.adiados[x.chave]>h))
+    .sort((a,b)=>a.prioridade-b.prioridade||(a.data<b.data?-1:a.data>b.data?1:0)||b.valor-a.valor);
+}
+function filaCard(x){
+  const tel=x.lead?x.lead.tel:x.venda?x.venda.tel:"";
+  const msg=x.lead?msgLead(x.lead):x.venda&&x.tipo!=="parcela"?msgVenda(x.venda,(x.tipo==="atraso"||x.tipo==="promessa")?"atraso":"assembleia"):null;
+  const digitos=String(tel||"").replace(/\D/g,"");
+  return `<div class="card fila-card ${x.prioridade<=2?"urgente":""}">
+    <h3>${esc(x.titulo)}</h3><span class="muted">${esc(x.det)}</span>
+    <p class="fila-aprovar">Ao aprovar: ${esc(x.aprovar)}.</p>
+    <div class="row fila-acoes">
+      <button class="btn pri aprovar" onclick="aprovarFila('${x.chave}')">Aprovar</button>
+      <button class="btn" onclick="editarFila('${x.chave}')">Editar</button>
+      <button class="btn" onclick="ignorarFila('${x.chave}')">Ignorar</button>
+      ${msg?btnWhats(tel,msg,"WhatsApp"):""}
+      ${digitos.length>=10?`<a class="btn" href="tel:+55${digitos}">Ligar</a>`:""}
+    </div></div>`;
+}
+function filaHTML(limite){
+  const t=tarefas(),mostrar=limite?t.slice(0,limite):t,resto=limite?t.slice(limite):[];
+  return `<h2>Hoje precisa de você${t.length?" ("+t.length+")":""}</h2>
+  <p class="muted" style="margin-top:-4px">Fila única, na ordem de prioridade. Você aprova, edita ou ignora — ignorar lembra amanhã. Mensagem você confere e envia um a um.</p>
+  ${t.length?mostrar.map(filaCard).join("")+(resto.length?`<details><summary>ver detalhes — mais ${resto.length} na fila</summary>${resto.map(filaCard).join("")}</details>`:"")
+    :'<div class="card vazio">Nada pendente hoje. Tudo conferido ✓</div>'}`;
+}
+function itemFila(chave){return tarefas().find(x=>x.chave===chave)}
+function aprovarFila(chave){
+  const x=itemFila(chave); if(!x)return render();
+  const h=hoje(),amanha=somaDias(h,1);
+  if(x.tipo==="retorno"){x.lead.ultimaTentativa=h;x.lead.retorno=amanha;salvar();toast("Tentativa registrada ✓ retorno amanhã")}
+  else if(x.tipo==="promessa"&&x.lead){x.lead.ultimaTentativa=h;x.lead.promessaData="";x.lead.promessaTexto="";x.lead.retorno=amanha;salvar();toast("Tentativa registrada ✓ promessa limpa, retorno amanhã")}
+  else if(x.tipo==="promessa"&&x.venda){x.venda.pos.ultimoContato=h;x.venda.pos.contatos.push({data:h,tipo:"tentativa"});x.venda.pos.promessaData="";x.venda.pos.promessaTexto="";dados.adiados["atraso-"+x.venda.id]=amanha;salvar();toast("Tentativa registrada ✓ nada marcado como pago")}
+  else if(x.tipo==="atraso"){x.venda.pos.ultimoContato=h;x.venda.pos.contatos.push({data:h,tipo:"tentativa"});dados.adiados[x.chave]=amanha;salvar();toast("Tentativa registrada ✓ lembro amanhã")}
+  else if(x.tipo==="parcela"){receberParcela(x.venda.id,x.parcela.n)}
+  else if(x.tipo==="assembleia"){dados.adiados[x.chave]=somaDias(x.venda.pos.assembleia,1);registrarContato(x.venda.id)}
+  else if(x.tipo==="semcontato"){registrarContato(x.venda.id)}
+  else if(x.tipo==="backup"){exportarBackup()}
+}
+function editarFila(chave){
+  const x=itemFila(chave); if(!x)return render();
+  if(x.lead){aba="leads";editLead=x.lead.id;mostrandoFormLead=false;render();window.scrollTo(0,0)}
+  else if(x.venda){aba="vendas";editVenda=x.venda.id;mostrandoFormVenda=false;render();window.scrollTo(0,0)}
+  else ir("ajustes");
+}
+function ignorarFila(chave){
+  dados.adiados[chave]=somaDias(hoje(),1);salvar();toast("Ignorado por hoje — lembro amanhã ✓");
 }
 function msgLead(l){const m=dados.mensagens[l.etapa]||dados.mensagens.retorno;return montar(m,{nome:l.nome.split(" ")[0],valor:brl(l.valor),data:dataBR(l.retorno)})}
 function msgVenda(v,tipo){return montar(dados.mensagens[tipo]||"",{nome:v.cliente.split(" ")[0],valor:brl(v.credito),data:dataBR(v.pos.assembleia)})}
@@ -199,15 +279,14 @@ function telaPainel(){
   const resolvido=parcelas.filter(p=>p.recebido!=null).reduce((s,p)=>s+p.recebido,0);
   const pendente=parcelas.filter(p=>p.recebido==null).reduce((s,p)=>s+p.valor,0);
   const meta=(rot,atual,alvo,fmt)=>alvo>0?`<div style="margin-bottom:10px"><div class="row"><span>${rot}</span><span class="sp"></span><b>${fmt(atual)} de ${fmt(alvo)}</b></div><div class="barra"><i style="width:${Math.min(100,Math.round(100*atual/alvo))}%"></i></div></div>`:"";
-  const agenda=ativos.filter(l=>l.retorno).sort((a,b)=>a.retorno<b.retorno?-1:1).slice(0,6);
-  return avisoHTML()+`
+  return avisoHTML()+filaHTML(5)+`
   <div class="grid">
     <div class="kpi"><b>${ativos.length}</b><span>leads ativos</span></div>
     <div class="kpi ${retornos?"alerta":""}"><b>${retornos}</b><span>retornos para hoje/atrasados</span></div>
     <div class="kpi"><b>${brl(comMes)}</b><span>comissão prevista no mês</span></div>
     <div class="kpi"><b>${brl(recMes)}</b><span>comissão recebida no mês</span></div>
     <div class="kpi"><b>${conv}%</b><span>conversão lead → venda</span></div>
-    <div class="kpi ${t.length?"alerta":""}"><b>${t.length}</b><span>alertas e tarefas</span></div>
+    <div class="kpi ${t.length?"alerta":""}"><b>${t.length}</b><span>na fila de hoje</span></div>
   </div>
   <div class="card"><h3>Metas do mês</h3>
     ${meta("Crédito vendido",creditoMes,dados.metas.credito,brl)||'<p class="muted">Defina suas metas em Ajustes.</p>'}
@@ -217,9 +296,7 @@ function telaPainel(){
   <div class="card"><h3>Comissões: resolvido × pendente</h3>
     <p>✅ Recebido: <b>${brl(resolvido)}</b> &nbsp;·&nbsp; ⏳ A receber: <b>${brl(pendente)}</b></p>
     <button class="btn" onclick="ir('vendas')">Conferir comissões</button></div>
-  <h2>Agenda de retornos</h2>
-  ${agenda.length?agenda.map(l=>`<div class="card"><div class="row"><div><h3>${esc(l.nome)}</h3><span class="muted">${dataBR(l.retorno)} · ${esc(l.acao||"Retornar")} · ${brl(l.valor)}</span></div><span class="sp"></span>${l.retorno<h?'<span class="tag red">atrasado</span>':l.retorno===h?'<span class="tag amber">hoje</span>':""}${btnWhats(l.tel,msgLead(l))}</div></div>`).join(""):'<div class="card vazio">Nenhum retorno marcado.</div>'}
-  ${t.length?`<h2>Alertas</h2>`+t.slice(0,5).map(x=>`<div class="card"><b>${esc(x.titulo)}</b><br><span class="muted">${esc(x.det)}</span></div>`).join("")+`<button class="btn pri" onclick="ir('tarefas')">Ver todas as tarefas</button>`:""}`;
+  <p><button class="btn" onclick="ir('tarefas')">Abrir a fila completa</button></p>`;
 }
 function telaLeads(){
   const h=hoje();
@@ -240,7 +317,7 @@ function telaLeads(){
       ${!["fechado","perdido"].includes(l.etapa)?`<button class="btn" onclick="avancarLead('${l.id}')">Avançar etapa ›</button>
       <button class="btn" onclick="converterLead('${l.id}')">Virou venda ✓</button>`:""}
       <button class="btn" onclick="editLead='${l.id}';mostrandoFormLead=false;render()">Editar</button></div>
-    <details><summary>ver detalhes</summary><p class="muted">Telefone: ${esc(l.tel||"—")} · entrou em ${dataBR(l.criado)}<br>${esc(l.obs||"Sem observações.")}</p>
+    <details><summary>ver detalhes</summary><p class="muted">Telefone: ${esc(l.tel||"—")} · entrou em ${dataBR(l.criado)}${l.ultimaTentativa?"<br>Última tentativa: "+dataBR(l.ultimaTentativa):""}${l.promessaData?"<br>Promessa: "+esc(l.promessaTexto||"retorno")+" até "+dataBR(l.promessaData):""}<br>${esc(l.obs||"Sem observações.")}</p>
     <button class="btn perigo" onclick="excluirLead('${l.id}')">Excluir lead</button></details>
   </div>`).join(""):'<div class="card vazio">Nenhum lead aqui. Toque em “+ Novo lead”.</div>'}`;
 }
@@ -256,7 +333,11 @@ function formLead(l){
    <div><label>Origem</label><select id="f_origem">${Object.entries(ORIGENS).map(([k,v])=>`<option value="${k}" ${l.origem===k?"selected":""}>${v}</option>`).join("")}</select></div>
    <div><label>Data de retorno</label><input id="f_retorno" type="date" value="${l.retorno||""}"></div>
    <div><label>Próxima ação</label><input id="f_acao" value="${esc(l.acao)}" placeholder="Ex.: enviar simulação"></div>
+   <div><label>Última tentativa de contato</label><input id="f_tentativa" type="date" value="${l.ultimaTentativa||""}"></div>
+   <div><label>Promessa — data</label><input id="f_promessa_data" type="date" value="${l.promessaData||""}"></div>
+   <div><label>Promessa — o que prometeu</label><input id="f_promessa_texto" value="${esc(l.promessaTexto||"")}" placeholder="Ex.: responde até sexta"></div>
   </div>
+  <p class="muted">Com promessa marcada, o lead sai da fila até a data prometida; se vencer sem resposta, volta no topo da fila.</p>
   <label>Observações</label><textarea id="f_obs" rows="2">${esc(l.obs)}</textarea>
   <p class="row"><button class="btn pri" onclick="salvarLead()">Salvar lead</button>
   <button class="btn" onclick="editLead=null;mostrandoFormLead=false;render()">Cancelar</button></p></div>`;
@@ -284,7 +365,8 @@ function telaVendas(){
       <td>${p.recebido==null?`<button class="btn" onclick="receberParcela('${v.id}',${p.n})">Recebi</button>`:`<button class="btn" onclick="desfazerParcela('${v.id}',${p.n})">Desfazer</button>`}</td></tr>`}).join("")}
     </table>
     <p class="muted">Assembleia: ${dataBR(v.pos.assembleia)} · último contato: ${dataBR(v.pos.ultimoContato)}
-    ${v.pos.contatos.length?"<br>Contatos: "+v.pos.contatos.map(c=>dataBR(c.data)).join(", "):""}</p>
+    ${v.pos.promessaData?"<br>Promessa: "+esc(v.pos.promessaTexto||"pagamento")+" até "+dataBR(v.pos.promessaData):""}
+    ${v.pos.contatos.length?"<br>Contatos: "+v.pos.contatos.map(c=>dataBR(c.data)+(c.tipo==="tentativa"?" (tentativa)":"")).join(", "):""}</p>
     <button class="btn perigo" onclick="excluirVenda('${v.id}')">Excluir venda</button></details></div>`}).join("")
   :'<div class="card vazio">Nenhuma venda ainda. Toque em “+ Nova venda”.</div>'}`;
 }
@@ -302,6 +384,11 @@ function formVenda(v){
    <div><label>Status</label><select id="v_status">${["ativa","atrasada","contemplada","cancelada"].map(s=>`<option ${v.status===s?"selected":""}>${s}</option>`).join("")}</select></div>
    <div><label>Comissão (modelo)</label><select id="v_modelo">${Object.entries(MODELOS).map(([k,m])=>`<option value="${k}" ${v.modelo===k?"selected":""}>${m.nome} (${m.p.join("% + ")}%)</option>`).join("")}</select></div>
   </div>
+  <div class="form2">
+   <div><label>Promessa de pagamento — data</label><input id="v_promessa_data" type="date" value="${v.pos.promessaData||""}"></div>
+   <div><label>Promessa — o que prometeu</label><input id="v_promessa_texto" value="${esc(v.pos.promessaTexto||"")}" placeholder="Ex.: paga o boleto sexta"></div>
+  </div>
+  <p class="muted">Com promessa marcada, o atraso sai da fila até a data prometida; se vencer sem pagar, volta no topo da fila. Promessa não marca nada como pago.</p>
   <label>Percentuais personalizados (separados por ; — só se escolher Personalizado)</label>
   <input id="v_perc" placeholder="Ex.: 1,5; 1,5" value="${v.modelo==="personalizado"&&v.parcelas?esc(v.parcelas.map(p=>(100*p.valor/v.credito).toFixed(2).replace(".",",")).join("; ")):""}">
   <p class="muted">As parcelas de comissão são geradas a partir do crédito, uma por mês, previstas 5 dias após cada mês da venda. ${editVenda?"Editar regenera as parcelas mantendo as já recebidas pelo número.":""}</p>
@@ -309,14 +396,7 @@ function formVenda(v){
   <button class="btn" onclick="editVenda=null;mostrandoFormVenda=false;render()">Cancelar</button></p></div>`;
 }
 function telaTarefas(){
-  const t=tarefas();
-  return `<h2>Tarefas e alertas</h2><p class="muted">Geradas dos seus retornos, parcelas, assembleias e pós-venda. Mensagem pronta, você confere e envia um a um.</p>
-  ${t.length?t.map((x,i)=>`<div class="card"><div class="row"><div><h3>${esc(x.titulo)}</h3><span class="muted">${esc(x.det)}</span></div><span class="sp"></span>
-    ${x.lead?btnWhats(x.lead.tel,msgLead(x.lead))+"<button class='btn' onclick=\"adiarRetorno('"+x.lead.id+"')\">Retornar amanhã</button>":""}
-    ${x.venda?btnWhats(x.venda.tel,msgVenda(x.venda,x.tipo==="atraso"?"atraso":"assembleia")):""}
-    ${x.tipo==="parcela"?`<button class="btn pri" onclick="receberParcela('${x.venda.id}',${x.parcela.n})">Recebi</button>`:""}
-    ${x.tipo==="semcontato"||x.tipo==="assembleia"?`<button class="btn" onclick="registrarContato('${x.venda.id}')">Registrei contato</button>`:""}
-    </div></div>`).join(""):'<div class="card vazio">Nada pendente. Tudo conferido ✓</div>'}`;
+  return filaHTML(0);
 }
 function telaAjustes(){
   const temSenha=!DEMONSTRACAO&&!!localStorage.getItem(CHAVE_SENHA);
@@ -352,13 +432,20 @@ function novoLead(){mostrandoFormLead=true;editLead=null;render()}
 function salvarLead(){
   const g=i=>document.getElementById(i).value.trim();
   if(!g("f_nome"))return toast("Informe o nome do lead.");
-  const base={nome:g("f_nome"),tel:g("f_tel"),valor:num(g("f_valor")),mod:g("f_mod"),etapa:g("f_etapa"),origem:g("f_origem"),retorno:g("f_retorno"),acao:g("f_acao"),obs:g("f_obs")};
+  const base={nome:g("f_nome"),tel:g("f_tel"),valor:num(g("f_valor")),mod:g("f_mod"),etapa:g("f_etapa"),origem:g("f_origem"),retorno:g("f_retorno"),acao:g("f_acao"),obs:g("f_obs"),ultimaTentativa:g("f_tentativa"),promessaData:g("f_promessa_data"),promessaTexto:g("f_promessa_texto")};
   if(editLead){Object.assign(dados.leads.find(l=>l.id===editLead),base);editLead=null;toast("Lead atualizado ✓")}
   else{dados.leads.unshift({id:id(),criado:hoje(),...base});mostrandoFormLead=false;toast("Lead salvo ✓")}
   salvar();
 }
+const PROXIMA_ACAO={qualificacao:["Qualificar: prazo e parcela que cabe no bolso",1],
+  simulacao:["Enviar a simulação e confirmar que recebeu",1],
+  negociacao:["Tirar as dúvidas e fechar a proposta",2],
+  fechado:["Confirmar o contrato e a primeira assembleia",7]};
 function avancarLead(lid){const l=dados.leads.find(x=>x.id===lid);const i=ETAPAS.findIndex(e=>e[0]===l.etapa);
-  if(i<4){l.etapa=ETAPAS[i+1][0];l.retorno=somaDias(hoje(),1);toast("Lead em "+ETAPAS[i+1][1]+" ✓")}salvar()}
+  if(i<4){l.etapa=ETAPAS[i+1][0];const sug=PROXIMA_ACAO[l.etapa];
+    if(sug){l.acao=sug[0];l.retorno=somaDias(hoje(),sug[1])}
+    salvar();toast("Lead em "+ETAPAS[i+1][1]+" ✓ próxima ação sugerida: "+l.acao+" · retorno "+dataBR(l.retorno)+" (edite se quiser)");return}
+  salvar()}
 function excluirLead(lid){if(confirm("Excluir este lead?")){dados.leads=dados.leads.filter(l=>l.id!==lid);salvar()}}
 function adiarRetorno(lid){dados.leads.find(l=>l.id===lid).retorno=somaDias(hoje(),1);salvar();toast("Retorno marcado para amanhã ✓")}
 function converterLead(lid){const l=dados.leads.find(x=>x.id===lid);l.etapa="fechado";
@@ -378,8 +465,8 @@ function salvarVenda(){
       recebido:a?a.recebido:null,dataRecebido:a?a.dataRecebido:""}});
   const base={cliente:g("v_cliente"),tel:g("v_tel"),adm:g("v_adm"),credito,grupo:g("v_grupo"),cota:g("v_cota"),
     data,status:g("v_status"),modelo,parcelas};
-  if(editVenda){const v=dados.vendas.find(x=>x.id===editVenda);Object.assign(v,base);v.pos.assembleia=g("v_assembleia");editVenda=null;toast("Venda atualizada ✓")}
-  else{dados.vendas.unshift({id:id(),...base,pos:{assembleia:g("v_assembleia"),ultimoContato:hoje(),contatos:[]}});mostrandoFormVenda=false;toast("Venda salva ✓ comissão "+brl(parcelas.reduce((s,p)=>s+p.valor,0)))}
+  if(editVenda){const v=dados.vendas.find(x=>x.id===editVenda);Object.assign(v,base);v.pos.assembleia=g("v_assembleia");v.pos.promessaData=g("v_promessa_data");v.pos.promessaTexto=g("v_promessa_texto");editVenda=null;toast("Venda atualizada ✓")}
+  else{dados.vendas.unshift({id:id(),...base,pos:{assembleia:g("v_assembleia"),ultimoContato:hoje(),contatos:[],promessaData:g("v_promessa_data"),promessaTexto:g("v_promessa_texto")}});mostrandoFormVenda=false;toast("Venda salva ✓ comissão "+brl(parcelas.reduce((s,p)=>s+p.valor,0)))}
   salvar();
 }
 function receberParcela(vid,n){const v=dados.vendas.find(x=>x.id===vid),p=v.parcelas.find(x=>x.n===n);
@@ -392,12 +479,12 @@ function salvarMetas(){const g=i=>num(document.getElementById(i).value);
   dados.metas={credito:g("m_credito"),cotas:g("m_cotas"),comissao:g("m_comissao")};salvar();toast("Metas salvas ✓")}
 function salvarMensagens(){Object.keys(MSG_PADRAO).forEach(k=>dados.mensagens[k]=document.getElementById("msg_"+k).value);salvar();toast("Mensagens salvas ✓")}
 function baixar(nome,conteudo,tipo){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([conteudo],{type:tipo}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-function exportarBackup(){baixar("crm-vendedor-backup-"+hoje()+".json",JSON.stringify({app:"crm-vendedor",versao:1,exportadoEm:new Date().toISOString(),dados},null,2),"application/json");toast("Backup exportado ✓ guarde o arquivo")}
+function exportarBackup(){dados.ultimoBackup=hoje();baixar("crm-vendedor-backup-"+hoje()+".json",JSON.stringify({app:"crm-vendedor",versao:1,exportadoEm:new Date().toISOString(),dados},null,2),"application/json");salvar();toast("Backup exportado ✓ guarde o arquivo fora do aparelho")}
 function importarBackup(input){const f=input.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const j=JSON.parse(r.result);const d=j.dados||j;
     if(!Array.isArray(d.leads)||!Array.isArray(d.vendas))throw 0;
     if(!confirm("Importar substitui os dados atuais deste aparelho. Continuar?"))return;
-    dados={exemplo:false,metas:d.metas||{credito:0,cotas:0,comissao:0},mensagens:{...MSG_PADRAO,...(d.mensagens||{})},leads:d.leads,vendas:d.vendas};
+    dados={exemplo:false,adiados:d.adiados||{},ultimoBackup:d.ultimoBackup||"",metas:d.metas||{credito:0,cotas:0,comissao:0},mensagens:{...MSG_PADRAO,...(d.mensagens||{})},leads:d.leads,vendas:d.vendas};
     salvar();toast("Backup importado ✓")}catch(e){toast("Arquivo inválido. Nada foi alterado.")}};
   r.readAsText(f)}
 function exportarExcel(){
@@ -473,8 +560,10 @@ function iaRespostaPergunta(){
 }
 function iaMontarAcoes(){
   iaAcoes=[];
-  tarefas().slice().sort((a,b)=>({retorno:0,atraso:1,parcela:2,semcontato:3,assembleia:4}[a.tipo]-{retorno:0,atraso:1,parcela:2,semcontato:3,assembleia:4}[b.tipo])).slice(0,4).forEach(t=>{
-    if(t.tipo==="retorno")iaAcoes.push({id:"retorno-"+t.lead.id,texto:`${t.titulo} — ${t.det}`,botao:"Executar (modelo)",feito:"Retorno remarcado para amanhã no modelo.",executar:()=>{t.lead.retorno=somaDias(hoje(),1);salvar()}});
+  tarefas().slice(0,4).forEach(t=>{
+    if(t.tipo==="promessa"&&t.lead)iaAcoes.push({id:t.chave,texto:`${t.titulo} — ${t.det}`,botao:"Executar (modelo)",feito:"Tentativa registrada e promessa limpa no modelo.",executar:()=>{t.lead.ultimaTentativa=hoje();t.lead.promessaData="";t.lead.promessaTexto="";t.lead.retorno=somaDias(hoje(),1);salvar()}});
+    else if(t.tipo==="promessa"&&t.venda)iaAcoes.push({id:t.chave,texto:`${t.titulo} — ${t.det}`,botao:"WhatsApp pronto",feito:"WhatsApp aberto para você conferir e enviar um a um. Nada foi marcado como pago.",executar:()=>{const l=linkWhats(t.venda.tel,msgVenda(t.venda,"atraso"));if(l)window.open(l,"_blank","noopener")}});
+    else if(t.tipo==="retorno")iaAcoes.push({id:"retorno-"+t.lead.id,texto:`${t.titulo} — ${t.det}`,botao:"Executar (modelo)",feito:"Retorno remarcado para amanhã no modelo.",executar:()=>{t.lead.retorno=somaDias(hoje(),1);salvar()}});
     else if(t.tipo==="parcela")iaAcoes.push({id:"parcela-"+t.venda.id+"-"+t.parcela.n,texto:`${t.titulo} — ${t.det}`,botao:"Abrir vendas",feito:"Vendas aberta para você conferir. Nada foi marcado como recebido.",executar:()=>{fecharIA();ir("vendas")}});
     else if(t.tipo==="assembleia"||t.tipo==="semcontato")iaAcoes.push({id:t.tipo+"-"+t.venda.id,texto:`${t.titulo} — ${t.det}`,botao:"Executar (modelo)",feito:"Contato registrado no modelo.",executar:()=>{t.venda.pos.ultimoContato=hoje();t.venda.pos.contatos.push({data:hoje()});salvar()}});
     else if(t.tipo==="atraso")iaAcoes.push({id:"atraso-"+t.venda.id,texto:`${t.titulo} — ${t.det}`,botao:"WhatsApp pronto",feito:"WhatsApp aberto para você conferir e enviar um a um.",executar:()=>{const l=linkWhats(t.venda.tel,msgVenda(t.venda,"atraso"));if(l)window.open(l,"_blank","noopener")}});
