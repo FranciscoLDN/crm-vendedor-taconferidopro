@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CRM do Vendedor — Tá ConferidoPro</title>
-<meta name="description" content="Ferramenta gratuita para vendedor de consórcio: leads, funil, vendas, pós-venda, comissões e metas. Dados só no seu aparelho.">
+<meta name="description" content="Ferramenta gratuita para especialista em consórcio e vendedor autônomo: leads, funil, vendas, pós-venda, comissões e metas. Dados só no seu aparelho.">
 <meta name="theme-color" content="#0a2540">
-<meta name="versao" content="crm-vendedor-v10-demos-por-publico">
+<meta name="versao" content="crm-vendedor-v11-coerencia-mes-total-2026-12-25">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="assistente-ia-demo.css">
@@ -182,6 +182,23 @@ const num=t=>{if(typeof t==="number")return t;const s=String(t||"").replace(/[^\
 function linkWhats(tel,msg){let d=String(tel||"").replace(/\D/g,"");if(d.length<10)return null;if(!d.startsWith("55"))d="55"+d;return "https://wa.me/"+d+"?text="+encodeURIComponent(msg)}
 function montar(modelo,vars){return String(modelo||"").replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"")}
 
+
+/* Exemplo coerente em qualquer dia do mês (correção auditoria 25/12/2026):
+   a parcela recebida mais recente cai neste mês e a próxima prevista também,
+   para "recebida no mês" nunca contradizer o total recebido da mesma tela. */
+function ancorarExemploNoMes(vendas){
+  const h=hoje(), mes=h.slice(0,7);
+  const recebidas=vendas.flatMap(v=>v.parcelas).filter(p=>p.recebido!=null);
+  if(recebidas.length&&!recebidas.some(p=>p.dataRecebido.startsWith(mes)))
+    recebidas[recebidas.length-1].dataRecebido=h;
+  const pendentes=vendas.flatMap(v=>v.parcelas).filter(p=>p.recebido==null);
+  if(pendentes.length&&!pendentes.some(p=>p.prevista.startsWith(mes))){
+    const ultimoDia=new Date(+h.slice(0,4),+h.slice(5,7),0).getDate();
+    const dia=Math.min(ultimoDia,+h.slice(8,10)+4);
+    pendentes[0].prevista=mes+"-"+String(Math.max(dia,+h.slice(8,10))).padStart(2,"0");
+  }
+  return vendas;
+}
 function exemplo(){
   if(AUT)return exemploAutonomo();
   const h=hoje();
@@ -203,6 +220,7 @@ function exemplo(){
       mkVenda("Ana Beatriz Souza","11987650006","Administradora Exemplo",100000,"4521","128",40,"carro2","ativa",1,somaDias(h,6),somaDias(h,-10)),
       mkVenda("Paulo Ferreira","11987650007","Administradora Exemplo",400000,"780","45",75,"imovelParcelinha","ativa",2,somaDias(h,-3),somaDias(h,-45)),
       mkVenda("Luciana Costa","11987650008","Outra Administradora",70000,"2210","87",10,"carro2","atrasada",0,somaDias(h,12),somaDias(h,-4),somaDias(h,-1),"Prometeu pagar o boleto") ]};
+  ancorarExemploNoMes(base.vendas);
   if(ESP){ /* demonstracao do especialista: mesmos registros, linguagem de carta/assembleia */
     base.mensagens={...MSG_ESP};
     base.leads[0].obs="Quer a carta de automóvel para trocar de carro este ano.";
@@ -225,7 +243,7 @@ function exemploAutonomo(){
       parcelas:p.map((pc,i)=>({n:i+1,prevista:somaDias(somaMeses(data,i),5),valor:+(valor*pc/100).toFixed(2),
         recebido:i<recebidas?+(valor*pc/100).toFixed(2):null,dataRecebido:i<recebidas?somaDias(somaMeses(data,i),6):""})),
       pos:{assembleia:entrega,ultimoContato:ultimo,contatos:[],promessaData:promessaData||"",promessaTexto:promessaTexto||""}}};
-  return {exemplo:true,adiados:{},ultimoBackup:"",
+  const baseAut={exemplo:true,adiados:{},ultimoBackup:"",
     metas:{credito:40000,cotas:10,comissao:4000}, mensagens:{...MSG_AUT},
     leads:[
       {id:id(),nome:"José Almeida",tel:"11987651001",valor:2400,mod:"produto",etapa:"novo",origem:"indicacao",retorno:h,acao:"Primeiro contato",obs:"Padaria Bom Pão — quer renovar o estoque de embalagens.",criado:somaDias(h,-1)},
@@ -237,6 +255,8 @@ function exemploAutonomo(){
       mkVenda("Cida Ramos (Mercado Central)","11987651006","Kit de prateleiras e expositores",8900,20,"vendaParcelada","ativa",1,somaDias(h,4),somaDias(h,-6)),
       mkVenda("Renato Souza (Oficina do Renato)","11987651007","Plano de manutenção mensal",3600,70,"recorrente","ativa",2,somaDias(h,20),somaDias(h,-40)),
       mkVenda("Fernanda Melo","11987651008","Equipamento de cozinha industrial",12500,12,"vendaDireta","atrasada",0,somaDias(h,9),somaDias(h,-3),somaDias(h,-1),"Prometeu pagar a entrada") ]};
+  ancorarExemploNoMes(baseAut.vendas);
+  return baseAut;
 }
 function vazio(){return {exemplo:false,adiados:{},ultimoBackup:"",metas:{credito:0,cotas:0,comissao:0},mensagens:{...MSG_PADRAO},leads:[],vendas:[]}}
 let dados;
@@ -377,10 +397,10 @@ function telaPainel(){
   <div class="card"><h3>Metas do mês</h3>
     ${meta(L.painelMetaCredito,creditoMes,dados.metas.credito,brl)||'<p class="muted">Defina suas metas em Ajustes.</p>'}
     ${meta(L.painelMetaCotas,vendasMes.length,dados.metas.cotas,v=>v)}
-    ${meta("Comissão prevista",comMes,dados.metas.comissao,brl)}
+    ${meta("Comissão prevista no mês",comMes,dados.metas.comissao,brl)}
   </div>
   <div class="card"><h3>Comissões: resolvido × pendente</h3>
-    <p>✅ Recebido: <b>${brl(resolvido)}</b> &nbsp;·&nbsp; ⏳ A receber: <b>${brl(pendente)}</b></p>
+    <p>✅ Recebido (total): <b>${brl(resolvido)}</b> &nbsp;·&nbsp; ⏳ A receber (total): <b>${brl(pendente)}</b></p>
     <button class="btn" onclick="ir('vendas')">Conferir comissões</button></div>
   <p><button class="btn" onclick="ir('tarefas')">Abrir a fila completa</button></p>`;
 }
