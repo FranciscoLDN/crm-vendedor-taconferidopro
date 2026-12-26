@@ -69,3 +69,8 @@ Commit sugerido: `CRM do Vendedor ferramenta gratuita`
 - Banner de demonstração permanente em todas as abas; sem login/senha; dados só em memória (não lê nem altera dados reais nem a senha da ferramenta gratuita).
 - Ferramenta gratuita sem `demonstracao=1` continua igual: consórcio, senha opcional do aparelho e **sem IA**.
 - Cache `crm-vendedor-v10-demos-por-publico`; marcador oculto igual no HTML. Nenhum arquivo para deletar. Clone `crm-vendedor-taconferidopro`, link não muda.
+
+## Correção auditoria 2026-12-26 (v12) — comissão a receber no mês
+- "Comissão a receber no mês" (KPI e meta) conta só parcela prevista no mês ainda não recebida; a já recebida fica em "comissão recebida no mês". Autônomo no exemplo: R$ 1.983 previstas no mês − R$ 445 recebidos = **R$ 1.538 a receber no mês**; a receber no total continua R$ 1.983 (rotulado "no total" no Painel/IA para não confundir com o mês).
+- Banner da demonstração: nada fica salvo e nada é enviado (a demonstração roda só em memória; a ferramenta gratuita salva só neste aparelho).
+- Cache `crm-vendedor-v12-a-receber-mes`; marcador oculto igual no HTML. Nenhum arquivo para deletar.

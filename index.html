@@ -6,7 +6,7 @@
 <title>CRM do Vendedor — Tá ConferidoPro</title>
 <meta name="description" content="Ferramenta gratuita para especialista em consórcio e vendedor autônomo: leads, funil, vendas, pós-venda, comissões e metas. Dados só no seu aparelho.">
 <meta name="theme-color" content="#0a2540">
-<meta name="versao" content="crm-vendedor-v11-coerencia-mes-total-2026-12-25">
+<meta name="versao" content="crm-vendedor-v12-a-receber-mes-2026-12-26">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="assistente-ia-demo.css">
@@ -368,7 +368,7 @@ function btnWhats(tel,msg,rotulo){const l=linkWhats(tel,msg);return l?`<a class=
 
 /* ---------- telas ---------- */
 function avisoHTML(){
-  if(DEMONSTRACAO)return `<div class="aviso"><b>Demonstração — ${MODELO_DEMO}.</b> ${AUT?"Modelo para vendedor autônomo: proposta, retorno e comissão.":"Modelo para especialista em consórcio: carta, assembleia e comissão."} Dados de exemplo, sem login e sem senha. Pode testar à vontade: nada fica salvo. O plano individual está em preparação, com login próprio, dados na nuvem e Analisar IA PRO.</div>`;
+  if(DEMONSTRACAO)return `<div class="aviso"><b>Demonstração — ${MODELO_DEMO}.</b> ${AUT?"Modelo para vendedor autônomo: proposta, retorno e comissão.":"Modelo para especialista em consórcio: carta, assembleia e comissão."} Dados de exemplo, sem login e sem senha. Pode testar à vontade: nada fica salvo e nada é enviado — ao fechar ou atualizar, volta ao exemplo. O plano individual está em preparação, com login próprio, dados na nuvem e Analisar IA PRO.</div>`;
   return `<div class="aviso"><b>Grátis, sem cadastro.</b> Seus dados ficam só neste aparelho — antes de trocar de celular ou computador, faça o backup em <b>Ajustes</b>. ${localStorage.getItem(CHAVE_SENHA)?"Guarde seu código de recuperação de senha.":"Você pode proteger com senha em Ajustes e guardar o código de recuperação."}${dados.exemplo?"<br><b>Dados de exemplo</b> para você testar — apague em Ajustes quando começar de verdade.":""}</div>`;
 }
 function telaPainel(){
@@ -377,7 +377,10 @@ function telaPainel(){
   const retornos=ativos.filter(l=>l.retorno&&l.retorno<=h).length;
   const vendasMes=dados.vendas.filter(v=>v.data.startsWith(mes)&&v.status!=="cancelada");
   const creditoMes=vendasMes.reduce((s,v)=>s+v.credito,0);
-  const comMes=dados.vendas.flatMap(v=>v.parcelas).filter(p=>p.prevista.startsWith(mes)).reduce((s,p)=>s+p.valor,0);
+  /* Auditoria 26/12: "a receber no mês" é só parcela prevista no mês ainda
+     NÃO recebida — a já recebida aparece em "recebida no mês", sem repetir.
+     Autônomo: 1.983 previstas no mês − 445 recebidos = 1.538 a receber. */
+  const comMes=dados.vendas.flatMap(v=>v.parcelas).filter(p=>p.recebido==null&&p.prevista.startsWith(mes)).reduce((s,p)=>s+p.valor,0);
   const recMes=dados.vendas.flatMap(v=>v.parcelas).filter(p=>p.dataRecebido&&p.dataRecebido.startsWith(mes)).reduce((s,p)=>s+(p.recebido||0),0);
   const fechados=dados.leads.filter(l=>l.etapa==="fechado").length+dados.vendas.length;
   const conv=dados.leads.length?Math.round(100*fechados/(dados.leads.length+dados.vendas.length)):0;
@@ -389,7 +392,7 @@ function telaPainel(){
   <div class="grid">
     <div class="kpi"><b>${ativos.length}</b><span>leads ativos</span></div>
     <div class="kpi ${retornos?"alerta":""}"><b>${retornos}</b><span>retornos para hoje/atrasados</span></div>
-    <div class="kpi"><b>${brl(comMes)}</b><span>comissão prevista no mês</span></div>
+    <div class="kpi"><b>${brl(comMes)}</b><span>comissão a receber no mês</span></div>
     <div class="kpi"><b>${brl(recMes)}</b><span>comissão recebida no mês</span></div>
     <div class="kpi"><b>${conv}%</b><span>conversão lead → venda</span></div>
     <div class="kpi ${t.length?"alerta":""}"><b>${t.length}</b><span>na fila de hoje</span></div>
@@ -397,7 +400,7 @@ function telaPainel(){
   <div class="card"><h3>Metas do mês</h3>
     ${meta(L.painelMetaCredito,creditoMes,dados.metas.credito,brl)||'<p class="muted">Defina suas metas em Ajustes.</p>'}
     ${meta(L.painelMetaCotas,vendasMes.length,dados.metas.cotas,v=>v)}
-    ${meta("Comissão prevista no mês",comMes,dados.metas.comissao,brl)}
+    ${meta("Comissão a receber no mês",comMes,dados.metas.comissao,brl)}
   </div>
   <div class="card"><h3>Comissões: resolvido × pendente</h3>
     <p>✅ Recebido (total): <b>${brl(resolvido)}</b> &nbsp;·&nbsp; ⏳ A receber (total): <b>${brl(pendente)}</b></p>
@@ -516,7 +519,7 @@ function telaAjustes(){
    <p class="muted">Use {nome}, {valor} e {data}. A mensagem abre pronta no WhatsApp; você confere e envia um a um.</p>
    ${Object.keys(MSG_PADRAO).map(k=>`<label>${{novo:"Lead novo",qualificacao:"Qualificação",simulacao:AUT?"Proposta":"Simulação",negociacao:"Negociação",fechado:"Fechado",retorno:"Retorno",assembleia:L.msgPos,atraso:L.msgAtraso}[k]}</label><textarea id="msg_${k}" rows="2">${esc(dados.mensagens[k]||"")}</textarea>`).join("")}
    <p><button class="btn pri" onclick="salvarMensagens()">Salvar mensagens</button></p></div>
-${DEMONSTRACAO?`<div class="card"><h3>Demonstração</h3><p class="muted">Sem login, sem senha e sem backup: esta tela é só para conhecer o modelo. Ao fechar ou atualizar, os dados de exemplo voltam ao começo.</p></div>`:`  <div class="card"><h3>Backup e Excel</h3>
+${DEMONSTRACAO?`<div class="card"><h3>Demonstração</h3><p class="muted">Sem login, sem senha e sem backup: esta tela é só para conhecer o modelo. Nada fica salvo e nada é enviado; ao fechar ou atualizar, os dados de exemplo voltam ao começo.</p></div>`:`  <div class="card"><h3>Backup e Excel</h3>
    <p class="muted">Exporte o backup antes de trocar de aparelho. Importar substitui os dados atuais.</p>
    <div class="row"><button class="btn pri" onclick="exportarBackup()">Exportar backup</button>
    <label class="btn" style="margin:0">Importar backup<input type="file" accept=".json,application/json" style="display:none" onchange="importarBackup(this)"></label>
@@ -706,11 +709,11 @@ function iaResultadoHTML(){
     <div class="tcp-ia-exemplo"><strong>Demonstração</strong> — somente com informações do modelo. No plano individual pago, a Analisar IA PRO analisa sua carteira real e executa com a sua autorização.</div>
     ${resposta?`<div class="tcp-ia-cards"><div class="tcp-ia-card pergunta-pro"><h4>Resposta</h4><p class="tcp-ia-resposta">${esc(resposta)}</p></div></div>`:""}
     <div class="tcp-ia-cards">
-      <div class="tcp-ia-card destaque"><h4>Resumo do modelo</h4><p>${ativos.length} leads ativos, ${t.length} alertas e ${brl(aReceber)} de comissão a receber. ${acoes[0]?"A prioridade agora é: "+esc(acoes[0].texto)+".":"Nada vencido agora."}</p></div>
+      <div class="tcp-ia-card destaque"><h4>Resumo do modelo</h4><p>${ativos.length} leads ativos, ${t.length} alertas e ${brl(aReceber)} de comissão a receber no total. ${acoes[0]?"A prioridade agora é: "+esc(acoes[0].texto)+".":"Nada vencido agora."}</p></div>
       ${!focoComissao?`<div class="tcp-ia-card acao"><h4>${focoClientes?"Clientes para mexer":"O que fazer agora"}</h4>
         ${acoes.length||Object.keys(iaFeitosInfo).length?`<ul class="tcp-ia-acoes">${Object.values(iaFeitosInfo).map(a=>`<li><span class="tcp-ia-acao-texto">${esc(a.texto)}</span><button class="tcp-ia-executar feito" disabled>✓ Feito</button><span class="tcp-ia-acao-feito">✓ ${esc(a.feito)}</span></li>`).join("")}${acoes.filter(a=>!iaFeitos.has(a.id)).map(a=>{const i=iaAcoes.indexOf(a);return `<li><span class="tcp-ia-acao-texto">${esc(a.texto)}</span><button class="tcp-ia-executar ${iaFeitos.has(a.id)?"feito":""}" ${iaFeitos.has(a.id)?"disabled":""} onclick="executarIA(${i})">${iaFeitos.has(a.id)?"✓ Feito":esc(a.botao)}</button>${iaFeitos.has(a.id)?`<span class="tcp-ia-acao-feito">✓ ${esc(a.feito)}</span>`:""}</li>`}).join("")}</ul>`:"<p>Nenhuma pendência no modelo agora.</p>"}
         <p class="tcp-ia-acoes-nota">Executar age só nesta demonstração. A IA nunca envia mensagem sozinha, nunca apaga e nunca marca comissão como recebida.</p></div>`:""}
-      ${!focoRetornos?`<div class="tcp-ia-card"><h4>Comissão e meta</h4><p>${AUT?`Meta de vendas ${brl(dados.metas.credito)}, ${dados.metas.cotas} vendas`:ESP?`Meta de cartas ${brl(dados.metas.credito)}, ${dados.metas.cotas} cartas`:`Meta de crédito ${brl(dados.metas.credito)}, ${dados.metas.cotas} cotas`} e ${brl(dados.metas.comissao)} de comissão. A receber no modelo: <strong>${brl(aReceber)}</strong>.</p></div>`:""}
+      ${!focoRetornos?`<div class="tcp-ia-card"><h4>Comissão e meta</h4><p>${AUT?`Meta de vendas ${brl(dados.metas.credito)}, ${dados.metas.cotas} vendas`:ESP?`Meta de cartas ${brl(dados.metas.credito)}, ${dados.metas.cotas} cartas`:`Meta de crédito ${brl(dados.metas.credito)}, ${dados.metas.cotas} cotas`} e ${brl(dados.metas.comissao)} de comissão. A receber no total: <strong>${brl(aReceber)}</strong>.</p></div>`:""}
       ${textoFinal&&!focoComissao?`<div class="tcp-ia-card"><h4>Texto pronto para ${esc(primeiroRetorno.nome)}</h4><p>${esc(textoFinal)}</p><div class="tcp-ia-texto-botoes"><button class="tcp-ia-copiar" onclick="copiarTextoIA()">Copiar texto</button>${btnWhats(primeiroRetorno.tel,textoFinal,"Abrir WhatsApp").replace('class="btn whats"','class="tcp-ia-whatsapp"')}</div><p class="tcp-ia-texto-nota">Você confere e envia um a um. Nada é enviado sozinho.</p></div>`:""}
     </div>
     <span class="tcp-ia-selo">Demonstração — somente com informações do modelo</span>
