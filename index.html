@@ -6,7 +6,7 @@
 <title>CRM do Vendedor — Tá ConferidoPro</title>
 <meta name="description" content="Ferramenta gratuita para especialista em consórcio e vendedor autônomo: leads, funil, vendas, pós-venda, comissões e metas. Dados só no seu aparelho.">
 <meta name="theme-color" content="#0a2540">
-<meta name="versao" content="crm-vendedor-v12-a-receber-mes-2026-12-26">
+<meta name="versao" content="crm-vendedor-v13-menu-formatacao-2026-12-28">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="assistente-ia-demo.css">
@@ -39,7 +39,7 @@ main{max-width:980px;margin:0 auto;padding:14px 14px 96px}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;background:none;border:0;padding:10px 2px 12px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}
 nav button.on{color:var(--blue)}nav button i{display:block;font-style:normal;font-size:19px}
-@media(min-width:820px){nav{top:66px;bottom:auto;right:auto;width:190px;flex-direction:column;border-top:0;border-right:1px solid var(--line);height:calc(100% - 66px)}nav button{text-align:left;padding:14px 18px;font-size:14px}nav button i{display:inline;margin-right:8px}main{margin-left:190px;max-width:1060px;padding-bottom:30px}}
+@media(min-width:820px){nav{top:66px;bottom:auto;right:auto;width:190px;flex-direction:column;justify-content:flex-start;gap:4px;padding:14px 10px;border-top:0;border-right:1px solid var(--line);height:calc(100% - 66px);overflow-y:auto}nav button{flex:none;text-align:left;padding:11px 12px;font-size:14px;border-radius:10px}nav button.on{background:#e6eef8}nav button i{display:inline;margin-right:8px}main{margin-left:190px;max-width:1060px;padding-bottom:30px}}
 input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff;color:#12263a}
 label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin:10px 0 4px}
 .form2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:560px){.form2{grid-template-columns:1fr}}
@@ -174,7 +174,12 @@ const MSG_AUT={
 const hoje=()=>new Date().toLocaleDateString("en-CA");
 const somaDias=(iso,n)=>{const d=new Date(iso+"T12:00");d.setDate(d.getDate()+n);return d.toLocaleDateString("en-CA")};
 const somaMeses=(iso,n)=>{const d=new Date(iso+"T12:00");d.setMonth(d.getMonth()+n);return d.toLocaleDateString("en-CA")};
-const brl=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+/* Moeda pt-BR com espaço comum: "R$ 1.250,00" (o Intl usa espaço
+   inquebrável, que some em cópia/extração e vira "R$1.250,00"). */
+const brl=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}).replace(/[\u00a0\u202f]/g," ");
+/* Data por extenso em pt-BR: dia da semana e mês minúsculos
+   ("segunda-feira, 28 de dezembro de 2026"), sem capitalizar cada palavra. */
+const dataPorExtenso=(d=new Date())=>d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).toLowerCase();
 const dataBR=iso=>iso?iso.split("-").reverse().join("/"):"—";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const id=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
@@ -368,7 +373,7 @@ function btnWhats(tel,msg,rotulo){const l=linkWhats(tel,msg);return l?`<a class=
 
 /* ---------- telas ---------- */
 function avisoHTML(){
-  if(DEMONSTRACAO)return `<div class="aviso"><b>Demonstração — ${MODELO_DEMO}.</b> ${AUT?"Modelo para vendedor autônomo: proposta, retorno e comissão.":"Modelo para especialista em consórcio: carta, assembleia e comissão."} Dados de exemplo, sem login e sem senha. Pode testar à vontade: nada fica salvo e nada é enviado — ao fechar ou atualizar, volta ao exemplo. O plano individual está em preparação, com login próprio, dados na nuvem e Analisar IA PRO.</div>`;
+  if(DEMONSTRACAO)return `<div class="aviso"><b>Demonstração — ${MODELO_DEMO}.</b>${AUT?" Modelo para vendedor autônomo: proposta, retorno e comissão.":" Modelo para especialista em consórcio: carta, assembleia e comissão."} Dados de exemplo, sem login e sem senha. Pode testar à vontade: nada fica salvo e nada é enviado — ao fechar ou atualizar, volta ao exemplo. O plano individual está em preparação, com login próprio, dados na nuvem e Analisar IA PRO.</div>`;
   return `<div class="aviso"><b>Grátis, sem cadastro.</b> Seus dados ficam só neste aparelho — antes de trocar de celular ou computador, faça o backup em <b>Ajustes</b>. ${localStorage.getItem(CHAVE_SENHA)?"Guarde seu código de recuperação de senha.":"Você pode proteger com senha em Ajustes e guardar o código de recuperação."}${dados.exemplo?"<br><b>Dados de exemplo</b> para você testar — apague em Ajustes quando começar de verdade.":""}</div>`;
 }
 function telaPainel(){
@@ -652,6 +657,7 @@ let iaFoco="agora", iaPergunta="", iaAnalisou=false, iaFeitos=new Set(), iaFeito
 const iaNorm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function iaRespostaPergunta(){
   const q=iaNorm(iaPergunta); if(!q.trim())return "";
+  if(/que dia|data de hoje|dia e hoje/.test(q))return `Hoje é ${dataPorExtenso()}.`;
   const lead=dados.leads.find(l=>q.includes(iaNorm(l.nome))||q.includes(iaNorm(l.nome.split(" ")[0])));
   if(lead)return `${lead.nome} está em ${ETAPAS.find(e=>e[0]===lead.etapa)[1]}, ${L.iaValorLead} ${brl(lead.valor)}. Próxima ação: ${lead.acao||"definir retorno"}${lead.retorno?" em "+dataBR(lead.retorno):""}. ${lead.obs||""}`.trim();
   const venda=dados.vendas.find(v=>q.includes(iaNorm(v.cliente))||q.includes(iaNorm(v.cliente.split(" ")[0])));
@@ -679,7 +685,6 @@ function iaRespostaPergunta(){
     const vs=dados.vendas.filter(v=>v.status!=="cancelada");
     return `No modelo são ${vs.length} cartas vendidas, somando ${brl(vs.reduce((s,v)=>s+v.credito,0))}. A maior é a de ${vs.slice().sort((a,b)=>b.credito-a.credito)[0]?.cliente||"—"}.`;
   }
-  if(/data|dia e hoje|que dia/.test(q))return `Hoje é ${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}.`;
   return AUT?"Nesta demonstração, respondo com os dados de exemplo da sua carteira. No plano individual pago, a Analisar IA PRO responde também sobre mercado, taxas com fonte e data, rotas, textos, contas e curiosidades — sem inventar dado da sua carteira."
     :"Nesta demonstração, respondo com os dados de exemplo da sua carteira. No plano individual pago, a Analisar IA PRO responde também sobre consórcio, mercado, taxas com fonte e data, rotas, textos, contas e curiosidades — sem inventar dado da sua carteira.";
 }
