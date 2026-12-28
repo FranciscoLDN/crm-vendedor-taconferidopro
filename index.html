@@ -6,7 +6,7 @@
 <title>CRM do Vendedor — Tá ConferidoPro</title>
 <meta name="description" content="Ferramenta gratuita para especialista em consórcio e vendedor autônomo: leads, funil, vendas, pós-venda, comissões e metas. Dados só no seu aparelho.">
 <meta name="theme-color" content="#0a2540">
-<meta name="versao" content="crm-vendedor-v13-menu-formatacao-2026-12-28">
+<meta name="versao" content="crm-vendedor-v14-botao-ia-compacto-2026-12-28">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="assistente-ia-demo.css">
@@ -742,10 +742,11 @@ function abrirIA(){
   </div>`;
   fundo.addEventListener("click",e=>{if(e.target===fundo)fecharIA()});
   document.body.appendChild(fundo);
+  atualizarVisibilidadeBotaoIA();
   const inp=document.getElementById("iaPergunta");
   inp.addEventListener("keydown",e=>{if(e.key==="Enter")analisarIA()});
 }
-function fecharIA(){document.getElementById("iaDemoFundo")?.remove()}
+function fecharIA(){document.getElementById("iaDemoFundo")?.remove();atualizarVisibilidadeBotaoIA()}
 function analisarIA(){
   iaPergunta=document.getElementById("iaPergunta")?.value||iaPergunta;
   iaAnalisou=true;
@@ -769,10 +770,28 @@ function atualizarBotaoIA(){
   if(!b){
     b=document.createElement("button"); b.id="iaDemoBotao"; b.className="tcp-ia-botao"; b.type="button";
     b.setAttribute("aria-label","Abrir Analisar IA PRO de demonstração");
+    b.title="Analisar IA PRO (demonstração)";
     b.onclick=abrirIA; document.body.appendChild(b);
   }
   const n=tarefas().length;
-  b.innerHTML=`<span class="tcp-ia-spark">✦</span> Analisar IA PRO${n?`<span class="tcp-ia-badge">${n}</span>`:""}`;
+  b.innerHTML=`<span class="tcp-ia-spark" aria-hidden="true">✦</span> IA${n?`<span class="tcp-ia-badge">${n}</span>`:""}`;
+  atualizarVisibilidadeBotaoIA();
+}
+/* Botao flutuante recua/esconde com modal ou formulario de edicao aberto
+   (nao cobre Salvar/Cancelar no celular) e volta ao fechar. */
+function iaFormOuModalAberto(){
+  return !!(mostrandoFormLead||editLead||mostrandoFormVenda||editVenda
+    ||document.getElementById("iaDemoFundo")
+    ||document.querySelector(".tcp-ia-popup-fundo")
+    ||document.getElementById("boasVindas")?.style.display==="grid"
+    ||document.getElementById("lock")?.style.display==="grid");
+}
+function atualizarVisibilidadeBotaoIA(){
+  const b=document.getElementById("iaDemoBotao"); if(!b)return;
+  const ocultar=iaFormOuModalAberto();
+  b.classList.toggle("tcp-ia-botao-oculto",ocultar);
+  b.setAttribute("aria-hidden",ocultar?"true":"false");
+  b.tabIndex=ocultar?-1:0;
 }
 
 /* ---------- render ---------- */
@@ -782,6 +801,7 @@ function render(manterFoco){
   const tela={painel:telaPainel,leads:telaLeads,vendas:telaVendas,tarefas:telaTarefas,ajustes:telaAjustes}[aba];
   document.getElementById("app").innerHTML=(DEMONSTRACAO&&aba!=="painel"&&aba!=="ajustes"?avisoHTML():"")+tela();
   if(manterFoco){const inp=document.querySelector("main input");if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}}
+  atualizarVisibilidadeBotaoIA();
 }
 if(DEMONSTRACAO){
   document.title=MODELO_DEMO+" — Demonstração";

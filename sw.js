@@ -1,4 +1,4 @@
-const CACHE = "crm-vendedor-v13-menu-formatacao";
+const CACHE = "crm-vendedor-v14-botao-ia-compacto";
 const ARQUIVOS = ["./", "index.html", "assistente-ia-demo.css", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));

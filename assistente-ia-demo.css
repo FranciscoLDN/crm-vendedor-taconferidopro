@@ -4,6 +4,9 @@
    opcional que navega nas telas do modelo (botão Ir abre a tela/formulário de exemplo). */
 .tcp-ia-botao{white-space:nowrap;position:fixed;right:1rem;bottom:1rem;z-index:9990;display:inline-flex;align-items:center;gap:.45rem;border:1px solid rgba(28,199,92,.65);border-radius:999px;padding:.85rem 1.25rem;cursor:pointer;background:linear-gradient(135deg,#16345f 0%,#0b1f3a 62%,#071528 100%);color:#fff;font:inherit;font-weight:800;letter-spacing:.02em;box-shadow:0 12px 30px rgba(7,21,40,.42),0 0 0 4px rgba(28,199,92,.14);transition:transform .16s ease,box-shadow .16s ease}
 .tcp-ia-botao:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(7,21,40,.46),0 0 0 5px rgba(28,199,92,.2)}
+/* Compacto igual ao ContemplaPro ativo (icone + IA + badge); recua com modal/form aberto. */
+.tcp-ia-botao{transition:transform .16s ease,box-shadow .16s ease,opacity .16s ease,visibility .16s ease}
+.tcp-ia-botao.tcp-ia-botao-oculto{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px) scale(.92)}
 .tcp-ia-botao .tcp-ia-spark{color:#1cc75c;font-size:1.05rem;line-height:1}
 .tcp-ia-badge{background:#1cc75c;color:#062b16;border-radius:999px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;font-size:.78rem;font-weight:900}
 .tcp-ia-fundo{position:fixed;inset:0;z-index:9991;background:rgba(4,16,32,.62);backdrop-filter:blur(5px);display:flex;align-items:flex-end;justify-content:center;padding:0;font-family:inherit}
